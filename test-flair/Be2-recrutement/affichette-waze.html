@@ -53,8 +53,8 @@
 <script>
 (function () {
   /* QR imprimé : adresse du Mac mini sur le VPN (100.79.32.4), même convention
-     que l'affichette employeur. Fallback HTTP : http://100.79.32.4:8080/Be2-recrutement/waze.html?src=qr */
-  var cible = "https://100.79.32.4:8443/Be2-recrutement/waze.html?src=qr";
+     que l'affichette employeur. Fallback HTTP : "https://www.besharplab.fr/test-flair/Be2-recrutement" */
+  var cible = "https://www.besharplab.fr/test-flair/Be2-recrutement/waze.html?src=qr";
   var q = document.getElementById("qr");
   if (typeof qrcode === "function") {
     try {
