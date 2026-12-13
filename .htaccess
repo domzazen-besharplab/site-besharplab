@@ -1,0 +1,9 @@
+# ================================================================
+# Site besharplab.fr — redirections Apache
+# Miroir de test Be#flair : relais API (PHP, hébergement O2switch)
+# ================================================================
+RewriteEngine On
+RewriteRule ^api/be2-signaux/?$ api/be2-signaux.php [L]
+RewriteRule ^api/be4-campagnes/?$ api/be4-campagnes.php [L]
+RewriteRule ^api/be4-campagnes/valider/?$ api/be4-campagnes-valider.php [L]
+RewriteRule ^api/be4-campagnes/decision/?$ api/be4-campagnes-decision.php [L]
