@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e7e5e4">
+<title>Be#switch · diagnostic — Guide d'utilisation</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="../assets/fonts/caveat.css">
+<style>
+:root {
+ --accent: #d61c20; --bg: #e7e5e4; --panel: #ffffff;
+ --ink: #1c1917; --muted: #78716c; --faint: #a8a29e;
+ --border: #d6d3d1; --chip: #f5f5f4;
+ --ok: #166534; --ok-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7;
+ --bad: #b91c1c; --bad-bg: #fee2e2; --blue: #1d4ed8; --blue-bg: #dbeafe;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Marianne", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+header.app { padding: 18px 24px 6px; max-width: 980px; margin: 0 auto; width: 100%; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.titre-app { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; }
+.titre-app .rouge { color: var(--accent); font-weight: 300; }
+.banzai { font-family: "Caveat", "Segoe Script", cursive; font-size: 1.6rem; font-weight: 600; margin-left: 8px; transform: rotate(-4deg); display: inline-block; }
+.sous-titre { color: var(--muted); font-size: 0.92rem; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); width: 100%; }
+.btn-home { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: 12px; border: 2px solid var(--accent); border-radius: 999px; background: var(--panel); color: var(--accent); font-weight: 800; text-decoration: none; font-size: 1.3rem; vertical-align: middle; transform: none !important; }
+.btn-home:hover { background: var(--accent); color: #fff; }
+nav.onglets { max-width: 980px; margin: 0 auto; width: 100%; padding: 10px 24px; display: flex; gap: 8px; flex-wrap: wrap; }
+nav.onglets a { padding: 9px 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+nav.onglets a.actif { background: var(--accent); border-color: var(--accent); color: #fff; }
+main { flex: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 8px 24px 20px; display: grid; gap: 14px; align-items: start; }
+.carte { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.carte.grande { text-align: center; padding: 26px 18px; }
+.grille { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 700px) { .grille.g2 { grid-template-columns: repeat(2, 1fr); } }
+h1 { font-size: 1.45rem; font-weight: 800; }
+h2 { font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+h3 { font-size: 1rem; font-weight: 800; margin: 10px 0 6px; }
+p { line-height: 1.5; }
+.texte-grand { font-size: 1.12rem; }
+.muted { color: var(--muted); font-size: 0.9rem; }
+.badge { display: inline-block; margin: 4px 4px 0 0; padding: 3px 12px; border-radius: 999px; background: var(--chip); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+.btn { display: inline-block; padding: 9px 16px; border: 1px solid var(--accent); border-radius: 999px; background: var(--panel); color: var(--accent); font-size: 0.9rem; font-weight: 700; cursor: pointer; margin: 6px 6px 0 0; text-decoration: none; }
+.btn.plein { background: var(--accent); color: #fff; }
+ul { list-style: none; }
+.guide-li { padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 1.05rem; }
+.guide-li:last-child { border-bottom: none; }
+.guide-num { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 800; margin-right: 10px; flex-shrink: 0; }
+table.guide { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+table.guide th, table.guide td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+table.guide th { background: var(--chip); font-size: 0.85rem; }
+@media print { header.app, nav.onglets, footer, .btn { display: none !important; } .carte { border: 1px solid #999; page-break-inside: avoid; } body { background: #fff; } }
+footer { max-width: 980px; margin: 0 auto; width: 100%; padding: 10px 24px 16px; color: var(--muted); font-size: 0.78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+</style>
+</head>
+<body>
+<header class="app">
+ <div class="titre-app"><a class="btn-home" href="../" title="Retour à la page d'accueil de Be#apps" aria-label="Retour à Be#apps">⌂</a> Be<span class="rouge">#2</span> <span class="banzai">diagnostic</span></div>
+ <div class="sous-titre">Guide d'utilisation : tout savoir pour utiliser le diagnostic, pas à pas, en langage simple.</div>
+</header>
+
+<nav class="onglets" id="nav" aria-label="Navigation">
+ <a href="index.html">Cartes métiers</a>
+ <a href="candidat.html">Diagnostic de reconversion</a>
+ <a href="guide.html" class="actif">Guide</a>
+</nav>
+
+<main aria-live="polite">
+
+<div class="carte grande">
+ <h1>Le guide d'utilisation</h1>
+ <p class="texte-grand" style="max-width:640px;margin:12px auto">Ce guide explique le diagnostic avec des phrases simples. Lisez-le seul ou avec votre conseiller.</p>
+ <button class="btn plein" onclick="window.print()">Imprimer le guide</button>
+</div>
+
+<div class="carte">
+ <h2>1. Qu'est-ce que le diagnostic ?</h2>
+ <ul>
+  <li class="guide-li"><span class="guide-num">1</span>C'est un outil pour préparer une reconversion : changer de métier en connaissance de cause.</li>
+  <li class="guide-li"><span class="guide-num">2</span>Vous cherchez un métier par son nom ou son code ROME. L'application montre les compétences, les activités et les débouchés.</li>
+  <li class="guide-li"><span class="guide-num">3</span>Elle évalue vos <b>compétences transférables</b> : ce que vous savez déjà faire sert dans d'autres métiers.</li>
+  <li class="guide-li"><span class="guide-num">4</span>Elle propose des <b>passerelles</b> vers d'autres métiers et les <b>certifications</b> mobilisables pour valider votre projet.</li>
+  <li class="guide-li"><span class="guide-num">5</span>Les textes sont en langage simple, méthode FALC : Facile À Lire Et À Comprendre.</li>
+  <li class="guide-li"><span class="guide-num">6</span>Votre travail reste sur votre appareil. Vous pouvez l'exporter dans un fichier.</li>
+ </ul>
+</div>
+
+<div class="carte">
+ <h2>2. Les 2 pages de l'application</h2>
+ <div class="grille g2" style="margin-top:10px">
+  <div><h3>Cartes métiers</h3><p>L'explorateur : recherchez un métier, gardez des métiers retenus, comparez-les sur des cartes (compétences, certifications, perspectives, tensions).</p></div>
+  <div><h3>Diagnostic de reconversion</h3><p>Le questionnaire guidé : votre métier actuel, vos savoir-faire et savoir-être, et les passerelles vers d'autres métiers.</p></div>
+ </div>
+ <p class="muted" style="margin-top:10px">Le bouton rond avec la maison, en haut à gauche, ramène toujours à l'accueil de la suite Be#apps.</p>
+</div>
+
+<div class="carte">
+ <h2>3. Bien démarrer</h2>
+ <ul>
+  <li class="guide-li"><span class="guide-num">1</span>Tapez votre métier dans la barre de recherche, en haut. Des suggestions apparaissent.</li>
+  <li class="guide-li"><span class="guide-num">2</span>Cliquez sur un métier pour l'ouvrir : vous voyez ses activités, ses compétences, ses conditions de travail.</li>
+  <li class="guide-li"><span class="guide-num">3</span>Gardez plusieurs métiers pour les comparer côte à côte.</li>
+  <li class="guide-li"><span class="guide-num">4</span>Le bouton <b>« Combien allez-vous gagner ? »</b> compare votre salaire actuel aux métiers visés : gain ou perte de revenu en un clic.</li>
+  <li class="guide-li"><span class="guide-num">5</span>Les données utilisées sont contrôlées par l'équipe qui gère la suite. Le contrôle se fait dans l'espace développement.</li>
+ </ul>
+</div>
+
+<div class="carte">
+ <h2>4. Le diagnostic de reconversion</h2>
+ <ul>
+  <li class="guide-li"><span class="guide-num">1</span><b>Votre point de départ</b> : votre métier actuel et ce que vous savez faire.</li>
+  <li class="guide-li"><span class="guide-num">2</span><b>Savoir-faire</b> : les gestes et techniques que vous maîtrisez. Ils sont réutilisés dans d'autres métiers.</li>
+  <li class="guide-li"><span class="guide-num">3</span><b>Savoir-être</b> : vos qualités au travail. Ils comptent autant que les techniques.</li>
+  <li class="guide-li"><span class="guide-num">4</span><b>Passerelles</b> : la liste des métiers proches, avec ce qui manque pour y arriver.</li>
+  <li class="guide-li"><span class="guide-num">5</span><b>Certifications</b> : les titres et certificats qui valident vos compétences, et ceux à préparer.</li>
+ </ul>
+</div>
+
+<div class="carte">
+ <h2>5. Les cartes et analyses</h2>
+ <ul>
+  <li class="guide-li"><span class="guide-num">1</span><b>Perspectives</b> : où ce métier peut vous mener, plusieurs chemins possibles.</li>
+  <li class="guide-li"><span class="guide-num">2</span><b>Tensions</b> : les métiers qui recrutent difficilement, donc où vous avez plus de chances.</li>
+  <li class="guide-li"><span class="guide-num">3</span><b>Grille de motivation</b> : vos raisons de changer, pour vérifier que le projet tient.</li>
+  <li class="guide-li"><span class="guide-num">4</span><b>Horizons</b> : le projet à 1 an, 3 ans, 5 ans.</li>
+  <li class="guide-li"><span class="guide-num">5</span><b>Export</b> : enregistrez votre travail dans un fichier, pour le montrer à votre conseiller.</li>
+ </ul>
+</div>
+
+<div class="carte">
+ <h2>6. La suite Be#apps</h2>
+ <p>Le diagnostic est un module de l'application Emploi Local (Be#flair). Voici les applications de la suite.</p>
+ <table class="guide" style="margin-top:10px">
+  <thead><tr><th>Application</th><th>À quoi ça sert</th></tr></thead>
+  <tbody>
+   <tr><td><b>Be#lab</b></td><td>Pilotage de projets (ex Be#1, marque interne) : tableau de bord, kanban, chronologie, documents (usage interne).</td></tr>
+   <tr><td><b>Emploi Local · Be#flair / Be#switch / Be#match</b></td><td>L'emploi local de bout en bout : marché caché et carte vivante, diagnostic de reconversion, vivier de profils pour les employeurs.</td></tr>
+   <tr><td><b>Be#reuse · Intelligence territoriale</b></td><td>La mise en relation des entreprises BtoB en économie circulaire : CRM, veille, achats inclusifs, exposition des métiers à l'IA.</td></tr>
+   <tr><td><b>Be#read · Répertoire des métiers & inclusion langagière</b></td><td>L'inclusion langagière : métiers en FALC, sécurité, mots du travail et onboarding en entreprise.</td></tr>
+  </tbody>
+ </table>
+ <p class="muted" style="margin-top:10px">Toutes les applications fonctionnent en local, sur votre serveur ou votre poste. Le bouton maison ramène à l'accueil de la suite.</p>
+</div>
+
+<div class="carte">
+ <h2>7. Ce qui part sur internet</h2>
+ <ul>
+  <li class="guide-li"><span class="guide-num">1</span>Votre diagnostic et vos métiers retenus restent dans ce navigateur. Rien ne part sans vous.</li>
+  <li class="guide-li"><span class="guide-num">2</span>Les données ouvertes (tensions, métiers) sont chargées par le serveur de la suite.</li>
+  <li class="guide-li"><span class="guide-num">3</span>L'export se fait dans un fichier que vous gardez. Vous choisissez à qui le donner.</li>
+ </ul>
+</div>
+
+<div class="carte">
+ <h2>8. Besoin d'aide ?</h2>
+ <ul>
+  <li class="guide-li"><span class="guide-num">1</span>Demandez à votre conseiller. Il connaît l'application.</li>
+  <li class="guide-li"><span class="guide-num">2</span>Si la page ne se met pas à jour : rechargez-la avec Cmd + Maj + R (sur Mac).</li>
+  <li class="guide-li"><span class="guide-num">3</span>Si un texte est trop difficile : dites-le à votre conseiller. Les textes peuvent être simplifiés.</li>
+ </ul>
+</div>
+
+</main>
+
+<footer>
+ <span>Emploi Local · diagnostic de reconversion · compétences transférables</span>
+ <span>Répertoire ROME · certifications · comparatif salaire</span>
+</footer>
+</body>
+</html>

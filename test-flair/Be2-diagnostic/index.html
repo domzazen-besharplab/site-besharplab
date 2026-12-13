@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e7e5e4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Be#switch">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.json">
+<title>Be#switch · nouvelle vie pro (diagnostic)</title>
+<link rel="stylesheet" href="assets/styles.css?v=20271212">
+<link rel="stylesheet" href="../assets/fonts/caveat.css">
+</head>
+<!-- P15 : Be#3 est 100 % candidat. L'ancienne page hub avec
+     sélecteur Employeur/Candidat est remplacée par la page candidat ;
+     l'ancien onglet employeur (vivier de profils, ex-Kaigo) vit
+     désormais dans l'app Be#flair Emploi Local (Be2-recrutement/employeur.html),
+     gratuit pour les entreprises du bassin (P43).
+     Persistance : clé dédiée be3-watari (18-persistance-export.js via
+     MODE_IMPOSE), migration silencieuse depuis l'ancienne clé be6-watari. -->
+<body data-mode="candidat">
+<header>
+  <a class="btn-beapps" href="../" title="Retour à la page d'accueil Be#apps">⌂</a>
+  <div>
+    <h1>Be<span class="rouge">#switch</span> <span style="font-size:0.45em;font-weight:700;letter-spacing:0">diagnostic</span></h1>
+    <div class="sous" id="sous-titre"></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="col-modes">
+    
+  </div>
+  <div class="col-recherche">
+    <div style="display:flex;gap:6px;align-items:stretch">
+      <div class="recherche">
+        <input id="q" placeholder="Rechercher votre métier ou code ROME…" autocomplete="off">
+        <div class="dropdown" id="dropdown" style="display:none"></div>
+      </div>
+    </div>
+    <div id="retenus-ligne"></div>
+  </div>
+  <button class="btn plein" id="btn-vs-sal" title="Comparez votre salaire actuel aux métiers visés : gain ou perte de revenu en un clic">💰 Combien allez-vous gagner ?</button>
+  <a class="btn-beapps" href="guide.html" title="Guide d'utilisation (langage simple)" style="width:auto;padding:0 16px;font-size:0.82rem">Guide</a>
+</header>
+
+<main>
+  <section id="colonne-gauche"></section>
+  <section id="colonne-droite"></section>
+</main>
+
+<footer id="pied"></footer>
+
+<script src="rome-data.js"></script>
+<script src="certifs-data.js?v=20261219"></script>
+<script src="../socle-esc.js"></script>
+<script src="../socle-pictos.js?v=5"></script>
+<script src="assets/app/01-filet.js"></script>
+<script src="assets/app/02-decodage.js"></script>
+<script src="assets/app/03-savoir-etre.js"></script>
+<script src="assets/app/04-analyseur.js"></script>
+<script src="assets/app/05-etat.js?v=20261219"></script>
+<script src="assets/app/06-recherche.js"></script>
+<script src="assets/app/07-analyses.js?v=20261221"></script>
+<script src="assets/app/08-certifs.js"></script>
+<script src="assets/app/09-activites.js?v=20261221"></script>
+<script src="assets/app/10-cartes-vues.js?v=20261210"></script>
+<script src="assets/app/11-vue-fusion.js?v=20261210"></script>
+<script src="assets/app/12-liens-zoom.js"></script>
+<script src="assets/app/13-fusion-lecture.js?v=20261209"></script>
+<script src="assets/app/14-vivier.js"></script>
+<script src="assets/app/15-rendus.js?v=20261222"></script>
+<script src="assets/app/16-perspectives.js"></script>
+<script src="assets/app/17-tensions.js?v=20261223"></script>
+<script src="assets/app/18-persistance-export.js?v=20261221"></script>
+<script src="assets/app/19-demo-fractal.js"></script>
+
+<script src="assets/app/21-modale-poste.js?v=20270101"></script>
+<script src="assets/app/22-modale-comparatif.js?v=20261219"></script>
+<script src="assets/app/23-modale-rse.js"></script>
+<script src="assets/app/28-exposition-ia.js?v=20261213"></script>
+<script src="assets/app/29-grille-motiv.js?v=20261209"></script>
+<script src="assets/app/30-horizons.js?v=20261209"></script>
+<script src="assets/app/31-contact-rgpd.js?v=20261222"></script>
+<script src="assets/app/24-evenements.js"></script>
+<script src="assets/app/27-ergonomie.js?v=20261219"></script>
+<script src="../assets/autosave.js"></script>
+<script>/* Sauvegarde automatique Be#3 : toutes les 5 minutes et à la fermeture, fichier donnees/be3-<appareil>.json */
+AUTOSAVE.init({ app: "be3", minutes: 5, prefixes: ["be3-", "be6-watari"] });</script>
+</body>
+</html>
