@@ -29,7 +29,7 @@ function sgQrFormulaire() {
     '<h3>QR du signalement citoyen <small>à imprimer et afficher</small></h3>' +
     '<p class="muted" style="margin-top:6px">Un habitant scanne : il arrive sur le formulaire seul — « Je signale un recrutement » : photo de l\u2019affichette, métier détecté, publication 30 jours après vérification par le référent emploi. Rien d\u2019autre sur la page.</p>' +
     '<div style="margin:12px auto;max-width:220px">' + (svg || '<p class="muted">Générateur QR indisponible : lancez « Installer-dependances-Be-apps.command ».</p>') + "</div>" +
-    '<p class="muted" style="font-size:0.75rem">' + esc(sgUrlSignalement()) + '<br>Si le HTTPS est indisponible : http://100.79.32.4:8080/Be2-recrutement/signaler.html</p>' +
+    '<p class="muted" style="font-size:0.75rem">' + esc(sgUrlSignalement()) + '<br>Si le HTTPS est indisponible : "https://www.besharplab.fr/test-flair/Be2-recrutement" </p>' +
     '<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap">' +
     '<button class="btn" id="sgQrImprimer">Imprimer l\u2019affiche</button>' +
     '<button class="btn ghost" id="sgQrFermer">Fermer</button>' +
