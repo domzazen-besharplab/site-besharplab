@@ -1,0 +1,13 @@
+# Déploiement cPanel O2switch — site Be#lab (besharplab.fr)
+# Ce fichier indique à cPanel où placer chaque fichier quand vous cliquez
+# « Run Deployment » dans Git Version Control. La vitrine va à la racine
+# public_html ; chaque application garde son dossier (racine de son sous-domaine).
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html/
+    - /bin/cp -f index.html $DEPLOYPATH
+    - /bin/cp -Rf flair $DEPLOYPATH
+    - /bin/cp -Rf read $DEPLOYPATH
+    - /bin/cp -Rf reuse $DEPLOYPATH
+    - /bin/cp -Rf conseil $DEPLOYPATH
+    - /bin/cp -Rf demo $DEPLOYPATH
