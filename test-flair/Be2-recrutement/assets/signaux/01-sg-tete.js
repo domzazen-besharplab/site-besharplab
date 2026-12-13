@@ -23,6 +23,6 @@
    Les QR imprimés (signalement citoyen, affichette employeur) doivent
    fonctionner depuis n'importe quel appareil du territoire : ils pointent
    toujours vers cette adresse, même si l'affiche est imprimée depuis une
-   autre machine. HTTP sec : http://100.79.32.4:8080 si HTTPS indisponible. */
-var SG_BASE_LAN = "https://100.79.32.4:8443";
+   autre machine. HTTP sec : https://www.besharplab.fr/test-flair si HTTPS indisponible. */
+var SG_BASE_LAN = "https://www.besharplab.fr/test-flair/Be2-recrutement";
 
