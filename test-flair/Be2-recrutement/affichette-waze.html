@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affichette citoyenne « Ça recrute ici » — Be#flair</title>
+<!-- Page autonome imprimable : affichette citoyenne du signalement express
+     « à la Waze » (waze.html). Le QR scanné ouvre la webapp Be#flair :
+     mode voiture (1 clic) ou mode marche (3 étapes), hors ligne garanti,
+     signal qualifié par le référent emploi avant publication (7 jours).
+     Même générateur QR que l'affichette employeur (assets/vendor). -->
+<style>
+  /* Charte Be# : noir structure, blanc surfaces, rouge #d61c20 = l'action seule.
+     Logo conforme au socle : « Be » graisse 800 + « #flair » rouge graisse 300. */
+  body { font-family: "Marianne", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #e7e5e4; color: #1c1917; }
+  .feuille { max-width: 720px; margin: 24px auto; padding: 0 18px; }
+  .affichette { background: #000; color: #fff; border-radius: 16px; padding: 34px 28px 30px; text-align: center; }
+  .logo { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; color: #fff; }
+  .logo .num2 { font-weight: 300; color: #d61c20; }
+  .banzai { font-family: "Caveat", "Bradley Hand", cursive; font-size: 1.5rem; font-weight: 600; color: #fff; display: inline-block; transform: rotate(-2deg); margin-top: 4px; }
+  .accroche { font-size: 1.35rem; font-weight: 700; margin: 18px 0 0; }
+  .accroche b { color: #fff; }
+  .sous { color: #a8a29e; font-size: 0.9rem; margin-top: 4px; }
+  .qr-zone { margin: 22px auto 6px; background: #fff; border: 4px solid #d61c20; border-radius: 14px; display: inline-block; padding: 10px; }
+  .qr-zone svg, .qr-zone img { width: 240px; height: 240px; display: block; }
+  .scan { font-size: 1.05rem; font-weight: 700; margin: 10px 0 0; }
+  .petit { color: #a8a29e; font-size: 0.85rem; line-height: 1.55; margin-top: 14px; }
+  .prototype { display: inline-block; margin-top: 16px; padding: 4px 14px; border: 1.5px solid #a8a29e; border-radius: 999px; color: #a8a29e; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; }
+  .actions { text-align: center; margin-top: 20px; }
+  .btn { background: #d61c20; color: #fff; border: 0; border-radius: 10px; padding: 12px 22px; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .muted { color: #78716c; font-size: 0.8rem; text-align: center; margin-top: 10px; }
+  @media print { .actions, .muted { display: none; } .feuille { margin: 0; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<div class="feuille">
+  <div class="affichette">
+    <p class="logo">Be<span class="num2">#flair</span></p>
+    <span class="banzai">le talent est local, la solution aussi.</span>
+    <p class="accroche">Un recrutement repéré ?<br><b>Signalez-le en un clic.</b></p>
+    <p class="sous">En voiture : un seul clic, sans lecture. En marchant : trois étapes, tout est facultatif.</p>
+    <div class="qr-zone" id="qr"></div>
+    <p class="scan">Scannez pour ouvrir Be#flair</p>
+    <p class="petit">Signalement anonyme, sans compte. Chaque signal est daté, géolocalisé et vérifié par le référent emploi avant publication sur la carte vivante du bassin (7 jours). Hors ligne garantie : le signal part dès que le réseau revient.</p>
+    <span class="prototype">PROTOTYPE</span>
+  </div>
+  <div class="actions">
+    <button class="btn" onclick="window.print()">Imprimer l'affichette</button>
+    <p class="muted" id="adr"></p>
+  </div>
+</div>
+<script src="../assets/vendor/qrcode-generator.js"></script>
+<script>
+(function () {
+  /* QR imprimé : adresse du Mac mini sur le VPN (100.79.32.4), même convention
+     que l'affichette employeur. Fallback HTTP : http://100.79.32.4:8080/Be2-recrutement/waze.html?src=qr */
+  var cible = "https://100.79.32.4:8443/Be2-recrutement/waze.html?src=qr";
+  var q = document.getElementById("qr");
+  if (typeof qrcode === "function") {
+    try {
+      var qr = qrcode(0, "M");
+      qr.addData(cible);
+      qr.make();
+      q.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2 });
+    } catch (e) {
+      q.innerHTML = "<p class='petit'>Générateur QR indisponible : lancez « Installer-dependances-Be-apps.command » puis réimprimez.</p>";
+    }
+  } else {
+    q.innerHTML = "<p class='petit'>Générateur QR non installé : lancez « Installer-dependances-Be-apps.command » puis réimprimez.</p>";
+  }
+  document.getElementById("adr").textContent = "Le QR pointe vers : " + cible + " — vérifiez que cette adresse est joignable depuis un téléphone du territoire (sinon, réimprimez avec le fallback HTTP).";
+  if (/[?&]auto=1/.test(location.search)) setTimeout(function () { window.print(); }, 400);
+})();
+</script>
+</body>
+</html>

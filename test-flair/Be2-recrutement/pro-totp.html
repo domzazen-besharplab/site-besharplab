@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e7e5e4">
+<title>Be#flair · Configurer le code de l'Espace Opérateur</title>
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="assets/styles.css?v=20271213">
+<script src="../assets/vendor/qrcode-generator.js"></script>
+<script src="assets/totp-secret.js?v=1"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div style="display:flex;width:100%;align-items:center;gap:10px;flex-wrap:wrap">
+      <a class="btn-beapps" href="index.html" title="Retour à Be#flair">⌂</a>
+      <a class="logo" href="#">Be<span class="num2">#flair</span></a>
+    </div>
+    <div class="sous">Configurer le code à usage unique de l'Espace Opérateur</div>
+  </header>
+  <hr class="sep">
+  <section id="vue-carte">
+    <div class="card">
+      <h3>Étape 1 : installez une application d'authentification <small>par exemple FreeOTP (gratuite, open source)</small></h3>
+      <p class="muted" style="margin-top:6px">FreeOTP existe pour iPhone (App Store) et Android (Google Play). Aucun compte, aucune donnée envoyée : l'application génère les codes sur votre téléphone, même hors ligne.</p>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Étape 2 : scannez ce QR code <small>ou recopiez la clé à la main</small></h3>
+      <div id="zoneQr" style="margin-top:10px;background:#fff;padding:14px;border-radius:10px;display:inline-block"></div>
+      <p class="muted" style="margin-top:10px;font-size:0.85rem">Dans l'application : « Ajouter » (le +) puis « Scanner le QR code ». Ou ajoutez la clé manuellement :</p>
+      <p style="font-size:1.05rem;word-break:break-all"><b id="secretTxt"></b></p>
+      <p class="muted" style="font-size:0.8rem">Type : code à durée limitée (TOTP) · 6 chiffres · change toutes les 30 secondes.</p>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Étape 3 : essayez <small>sur la page Be#flair, touchez « Espace Opérateur »</small></h3>
+      <p class="muted" style="margin-top:6px">L'application affiche un code à 6 chiffres. Tapez-le : l'Espace Opérateur s'ouvre pour votre appareil jusqu'à la fermeture de la page.</p>
+      <p class="muted" style="font-size:0.8rem;margin-top:8px">⚠️ Cette page de configuration est confidentielle : quiconque scanne ce QR code peut générer les codes. Ne la laissez pas affichée, et gardez-la hors des pages citoyennes.</p>
+    </div>
+  </section>
+  <footer class="bottom">
+    Be<span class="num2">#flair</span> · application Be#apps · l'Espace Opérateur est un extranet protégé par code à usage unique.
+  </footer>
+</div>
+<script>
+(function () {
+  var uri = "otpauth://totp/" + encodeURIComponent(BE2_TOTP_EMETTEUR + " : Espace Opérateur") +
+    "?secret=" + encodeURIComponent(BE2_TOTP_SECRET) +
+    "&issuer=" + encodeURIComponent(BE2_TOTP_EMETTEUR) +
+    "&algorithm=SHA1&digits=6&period=30";
+  try {
+    var qr = qrcode(0, "M");
+    qr.addData(uri);
+    qr.make();
+    document.getElementById("zoneQr").innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2 });
+  } catch (e) {
+    document.getElementById("zoneQr").innerHTML = "<p class='muted'>QR indisponible : recopiez la clé ci-dessous à la main.</p>";
+  }
+  document.getElementById("secretTxt").textContent = BE2_TOTP_SECRET;
+})();
+</script>
+</body>
+</html>

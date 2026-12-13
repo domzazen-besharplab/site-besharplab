@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Récapitulatif de l'offre — Be#flair</title>
+<!-- Page autonome imprimable : résume l offre déposée (récapitulatif,
+     simulation de coût par défaut temps partiel 50 %, métiers élargis sur
+     la base des compétences / mobilité ROME, QR pour retrouver et modifier
+     l annonce). La modification est protégée par un code de modification
+     délivré à l employeur au dépôt. Aucune donnée de candidat. -->
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; color: #1c1917; background: #fafaf9; }
+  .feuille { max-width: 760px; margin: 24px auto; padding: 0 18px; }
+  .carte { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 20px 22px; margin-top: 14px; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  h2 { font-size: 0.95rem; margin: 0 0 10px; border-bottom: 2px solid #d61c20; padding-bottom: 4px; }
+  .lig { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dashed #e7e5e4; font-size: 0.88rem; }
+  .lig b { text-align: right; }
+  .muted { color: #78716c; font-size: 0.8rem; }
+  .badge { display: inline-block; border: 1px solid #d6d3d1; background: #f5f5f4; border-radius: 999px; padding: 4px 11px; font-size: 0.78rem; margin: 3px 2px 3px 0; }
+  .qr-zone { text-align: center; margin-top: 8px; }
+  .qr-zone svg { width: 170px; height: 170px; }
+  .flux-carte { border: 1px solid #d6d3d1; border-radius: 12px; padding: 10px; margin-top: 8px; }
+  .grand { font-size: 1.3rem; font-weight: 800; margin: 2px 0; }
+  .ok { color: #166534; } .bad { color: #b91c1c; }
+  .note { font-size: 0.74rem; color: #78716c; margin: 3px 0; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
+  input, select { font: inherit; font-size: 0.85rem; padding: 6px 9px; border: 1px solid #d6d3d1; border-radius: 8px; width: 100%; box-sizing: border-box; }
+  .lig-edit { display: grid; grid-template-columns: 160px 1fr; gap: 8px; align-items: center; margin-top: 8px; font-size: 0.85rem; }
+  .btn { background: #d61c20; color: #fff; border: 0; border-radius: 10px; padding: 11px 20px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+  .btn.ghost { background: #fff; color: #1c1917; border: 1px solid #d6d3d1; }
+  .actions { text-align: center; margin-top: 18px; }
+  @media print { .actions, .edition, .muted-nonprint { display: none !important; } .feuille { margin: 0; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<div class="feuille" id="racine">
+  <p class="muted">Chargement du récapitulatif…</p>
+</div>
+<script src="../socle-esc.js"></script>
+<script src="../assets/vendor/qrcode-generator.js"></script>
+<script src="../Be2-diagnostic/rome-data.js"></script>
+<script src="../Be2-diagnostic/assets/app/02-decodage.js"></script>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var id = p.get("offre") || "", code = p.get("code") || "";
+  var racine = document.getElementById("racine");
+
+  function fmt(n) { return (n < 0 ? "−" : "") + Math.round(Math.abs(n)).toLocaleString("fr-FR") + " €"; }
+  function e0(s) { return (typeof esc === "function") ? esc(s) : String(s == null ? "" : s); }
+
+  /* ---------- Chargement du signal (local d'abord, serveur ensuite) ---------- */
+  function trouver(cb) {
+    var l = [];
+    try { l = JSON.parse(localStorage.getItem("be2-signaux") || "[]"); } catch (x) {}
+    var s = (l || []).filter(function (x) { return x && x.id === id; })[0] || null;
+    if (s) return cb(s);
+    fetch("/api/be2-signaux", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+      var l2 = (d && d.ok && d.signaux) ? d.signaux : [];
+      if (l2.length) { try { localStorage.setItem("be2-signaux", JSON.stringify(l2)); } catch (x) {} }
+      cb((l2 || []).filter(function (x) { return x && x.id === id; })[0] || null);
+    }).catch(function () { cb(null); });
+  }
+
+  /* ---------- Simulation de coût : moteur de la modale « Poste vacant vs
+     profil adapté », par défaut temps partiel 50 % + 50 % partagés ---------- */
+  function simulation(s) {
+    var S = 35000;
+    var m = String(s.remuneration || "").match(/(\d[\d\s\u00a0.,]*)/);
+    if (m) {
+      var v = parseFloat(m[1].replace(/[\s\u00a0.]/g, "").replace(",", "."));
+      if (v >= 500 && v <= 25000) S = Math.round(v * 12);
+    }
+    var P = { S: S, M: 2, q: 0.5, D: 4, cov: 1800, frac: 0.4, F: 4000, tx: 1.4, mode: "partage", boeth: true, agefiph: true, seuil20: true, tranche: 400, amg: 0 };
+    var OETH_U = { 400: 4752, 500: 5940, 600: 7128 };
+    var ramp = function (t) { return Math.min(1, 0.7 + 0.1 * t); };
+    var T = 12, sm = P.S / 12;
+    var vac = P.frac * P.M * sm * 1.15 + P.cov;
+    var n = 2, intMois = 0, salAn = P.S, salMois = sm + 2 * P.F / 12;
+    var netP = [], netStd = [];
+    for (var t = 1; t <= T; t++) {
+      netP.push(1 * P.M * sm * ramp(t) - salMois - intMois);
+      netStd.push(P.M * sm * ramp(t) - sm - P.F / 12);
+    }
+    var aides = (P.boeth ? n * ((P.agefiph ? 3150 : 0) + (P.seuil20 ? OETH_U[P.tranche] * T / 12 : 0)) : 0) - P.amg;
+    var base = -vac * Math.min(P.D, T) + netStd.slice(P.D).reduce(function (a, b) { return a + b; }, 0);
+    var alt = netP.reduce(function (a, b) { return a + b; }, 0) + aides;
+    var cum = 0, be = null;
+    for (var t2 = 0; t2 < T; t2++) { cum += netP[t2] + (t2 < P.D ? vac : 0); if (be === null && cum + aides > 0) be = t2 + 1; }
+    var coutAn1ETP = P.S + P.F, coutAnX = salAn + n * P.F + intMois * T;
+    return '<div class="flux-carte"><p class="note">Coût mensuel du poste vacant</p><p class="grand bad">' + fmt(vac) + '</p><p class="note">marge perdue + surcharge équipe (≈15 %) + intérim/heures sup. Cumulé chaque mois d\u2019attente.</p></div>' +
+      '<div class="flux-carte"><p class="note">Temps partiel 50 % + 50 % sur le même poste (hypothèse par défaut) : le surcoût des 2 temps partiels, vérifié</p><div class="deux">' +
+      '<div><span class="note">1 ETP classique</span><br><b>' + fmt(coutAn1ETP) + '/an</b></div>' +
+      '<div><span class="note">50 % + 50 % partagés</span><br><b>' + fmt(coutAnX) + '/an</b></div></div>' +
+      '<p class="note" style="margin-top:6px">Surcoût de la formule : <b>' + fmt(coutAnX - coutAn1ETP) + '/an</b> (une seule enveloppe salariale d\u2019ETP, mais coûts fixes × 2 : intégration, tutorat, encadrement, matériel).</p></div>' +
+      '<div class="flux-carte" style="background:#ecfdf5;border-color:#86efac"><p class="note">Gain net sur 12 mois à recruter maintenant plutôt que de laisser vacant</p><p class="grand ok">' + fmt(alt - base) + '</p><p class="note">dont aides mobilisables : ' + fmt(aides) + ' · seuil de rentabilité : ' + (be ? "mois " + be : "au-delà de 12 mois") + '</p></div>' +
+      '<p class="note" style="margin-top:6px">Base de calcul : salaire annuel chargé ' + fmt(P.S) + (String(s.remuneration || "").trim() ? " (d\u2019après la rémunération déclarée)" : " (hypothèse par défaut : ajustez avec vos données)") + ' · méthode Anact du coût de vacance · barèmes OETH 2026 · aides Agefiph 2026. Ordres de grandeur, à ajuster avec vos données comptables.</p>';
+  }
+
+  /* ---------- Métiers élargis : mobilité ROME de la fiche du poste décrit ---------- */
+  function elargis(s) {
+    var fiche = null;
+    try {
+      var d = JSON.parse(localStorage.getItem("be2-poste-desc") || "null");
+      if (d && d.fiche != null && d.fiche !== "") fiche = d.fiche;
+    } catch (x) {}
+    if (fiche == null && typeof TITLES !== "undefined" && s.metier) {
+      var vn = String(s.metier).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      for (var i = 0; i < TITLES.length; i++) {
+        var t = String(TITLES[i]).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        if (t === vn || (vn.length >= 4 && t.indexOf(vn) === 0)) { fiche = i; break; }
+      }
+    }
+    if (fiche == null || typeof F_M === "undefined" || !F_S || !F_M[fiche] || !F_M[fiche].length) {
+      return '<p class="muted">Aucun métier élargi identifié : renseignez le métier de référence dans « Décrire le poste à pourvoir » pour étendre le cercage.</p>';
+    }
+    var badges = F_M[fiche].filter(function (j) { return j !== fiche; }).slice(0, 6).map(function (j) {
+      return '<span class="badge">' + e0(TITLES[j]) + ' <span class="muted">· ROME ' + e0(String(CODES[j]).split(",")[0]) + '</span></span>';
+    }).join("");
+    return '<p class="muted">Métiers voisins selon la mobilité ROME de « ' + e0(TITLES[fiche]) + ' » — des candidats de ces métiers transfèrent leurs compétences vers votre poste :</p><div>' + badges + "</div>";
+  }
+
+  /* ---------- QR : cette page même (retrouver et modifier l'annonce) ---------- */
+  function qrHtml() {
+    var z = '<div class="qr-zone" id="qr"></div>';
+    return z;
+  }
+  function qrDessiner() {
+    var q = document.getElementById("qr");
+    if (!q) return;
+    if (typeof qrcode === "function") {
+      try {
+        var qr = qrcode(0, "M");
+        qr.addData(location.href);
+        qr.make();
+        q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2 }) +
+          '<p class="note">Scannez pour retrouver et modifier cette annonce.<br>Code de modification requis : il figure sur votre récapitulatif.</p>';
+      } catch (x) { q.innerHTML = '<p class="note">Générateur QR indisponible.</p>'; }
+    } else { q.innerHTML = '<p class="note">Générateur QR non installé.</p>'; }
+  }
+
+  /* ---------- Édition sécurisée par code ---------- */
+  function edition(s) {
+    var ok = code && s.codeOffre && code === s.codeOffre;
+    if (!ok) return '<p class="muted muted-nonprint" style="margin-top:8px">Pour modifier cette annonce, ouvrez-la avec son code de modification (QR + code imprimés sur le récapitulatif remis au dépôt de l\u2019offre).</p>';
+    return '<div class="edition carte" style="margin-top:14px"><h2>Modifier l\u2019annonce</h2>' +
+      '<div class="lig-edit"><span>Métier</span><input id="emMetier" value="' + e0(s.metier) + '"></div>' +
+      '<div class="lig-edit"><span>Type de contrat</span><input id="emContrat" value="' + e0(s.contrat || "") + '"></div>' +
+      '<div class="lig-edit"><span>Heures / semaine</span><input id="emHeures" type="number" min="1" max="39" step="0.5" value="' + e0(String(s.heures || "")) + '"></div>' +
+      '<div class="lig-edit"><span>Rémunération mensuelle brute</span><input id="emRemu" value="' + e0(s.remuneration || "") + '"></div>' +
+      '<div class="lig-edit"><span>Commune</span><input id="emCommune" value="' + e0(s.commune || "") + '"></div>' +
+      '<div class="lig-edit"><span>Téléphone du contact</span><input id="emTel" value="' + e0(s.contactTel || "") + '"></div>' +
+      '<div class="lig-edit"><span>Mail du contact</span><input id="emMail" type="email" value="' + e0(s.contactMail || "") + '"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">' +
+      '<button class="btn" id="emMaj">Mettre à jour l\u2019annonce</button>' +
+      '<button class="btn ghost" id="emRetirer">Retirer l\u2019annonce</button></div>' +
+      '<p class="muted" id="emStatut" style="margin-top:8px"></p></div>';
+  }
+
+  function rendre(s) {
+    if (!s) {
+      racine.innerHTML = '<p class="muted">Annonce introuvable : elle a peut-être été retirée, ou le lien est incomplet.</p>';
+      return;
+    }
+    var d = s.dateISO ? new Date(s.dateISO).toLocaleDateString("fr-FR") : "";
+    racine.innerHTML =
+      '<h1>Récapitulatif de votre offre</h1>' +
+      '<p class="muted">Be#flair · marché caché de l\u2019emploi · déposé le ' + e0(d) + ' · n° ' + e0(s.id) + '</p>' +
+      '<div class="carte"><h2>Le poste proposé</h2>' +
+      '<div class="lig"><span>Entreprise</span><b>' + e0(s.entreprise) + '</b></div>' +
+      (s.siret ? '<div class="lig"><span>SIRET / SIREN</span><b>' + e0(s.siret) + '</b></div>' : "") +
+      '<div class="lig"><span>Métier</span><b>' + e0(s.metier) + '</b></div>' +
+      '<div class="lig"><span>Contrat</span><b>' + e0([s.contrat || "", s.heures ? String(s.heures) + " h/sem" : ""].filter(Boolean).join(" · ")) + '</b></div>' +
+      (s.remuneration ? '<div class="lig"><span>Rémunération mensuelle brute</span><b>' + e0(s.remuneration) + '</b></div>' : "") +
+      (s.commune ? '<div class="lig"><span>Commune</span><b>' + e0(s.commune) + '</b></div>' : "") +
+      ((s.contactNom || s.contactTel || s.contactMail) ? '<div class="lig"><span>Contact</span><b>' + e0([s.contactNom || "", s.contactFonction || "", s.contactTel || "", s.contactMail || ""].filter(Boolean).join(" · ")) + '</b></div>' : "") +
+      '</div>' +
+      '<div class="carte"><h2>Simulation de coût (défaut : temps partiel 50 %)</h2>' + simulation(s) + '</div>' +
+      '<div class="carte"><h2>Métiers élargis sur la base des compétences</h2>' + elargis(s) + '</div>' +
+      '<div class="carte"><h2>Retrouver et modifier votre annonce</h2>' + qrHtml() +
+      (s.codeOffre ? '<p class="note" style="text-align:center">Code de modification : <b style="font-size:1rem;letter-spacing:2px">' + e0(s.codeOffre) + '</b></p>' : "") +
+      '</div>' +
+      edition(s) +
+      '<div class="actions"><button class="btn" onclick="window.print()">Imprimer / Enregistrer en PDF</button>' +
+      '<p class="muted muted-nonprint" style="margin-top:8px">Dans la fenêtre d\u2019impression, choisissez « Enregistrer au format PDF ».</p></div>';
+    qrDessiner();
+    var bMaj = document.getElementById("emMaj");
+    if (bMaj) bMaj.addEventListener("click", function () {
+      var l = [];
+      try { l = JSON.parse(localStorage.getItem("be2-signaux") || "[]"); } catch (x) {}
+      var cible = l.filter(function (x) { return x && x.id === id; })[0];
+      if (!cible) { document.getElementById("emStatut").textContent = "Annonce introuvable."; return; }
+      cible.metier = (document.getElementById("emMetier").value || cible.metier).trim();
+      cible.contrat = (document.getElementById("emContrat").value || "").trim();
+      cible.heures = parseFloat(document.getElementById("emHeures").value) || "";
+      cible.remuneration = (document.getElementById("emRemu").value || "").trim();
+      cible.commune = (document.getElementById("emCommune").value || "").trim();
+      cible.contactTel = (document.getElementById("emTel").value || "").trim();
+      cible.contactMail = (document.getElementById("emMail").value || "").trim();
+      cible.modifieISO = new Date().toISOString();
+      try { localStorage.setItem("be2-signaux", JSON.stringify(l)); } catch (x) {}
+      fetch("/api/be2-signaux", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ signaux: l, labels: JSON.parse(localStorage.getItem("be2-profils-recommandes") || "[]") })
+      }).catch(function () {});
+      document.getElementById("emStatut").textContent = "Annonce mise à jour ✓ elle se propage à la carte vivante.";
+      rendre(cible);
+    });
+    var bRet = document.getElementById("emRetirer");
+    if (bRet) bRet.addEventListener("click", function () {
+      if (!window.confirm("Retirer définitivement cette annonce de la carte ?")) return;
+      var l = [];
+      try { l = JSON.parse(localStorage.getItem("be2-signaux") || "[]"); } catch (x) {}
+      l.forEach(function (x) { if (x && x.id === id) { x.supprime = true; x.dateISO = new Date().toISOString(); } });
+      try { localStorage.setItem("be2-signaux", JSON.stringify(l)); } catch (x) {}
+      fetch("/api/be2-signaux", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ signaux: l, labels: JSON.parse(localStorage.getItem("be2-profils-recommandes") || "[]") })
+      }).catch(function () {});
+      racine.innerHTML = '<p class="muted">Annonce retirée. Merci d\u2019avoir tenu la carte à jour.</p>';
+    });
+  }
+
+  if (!id) { racine.innerHTML = '<p class="muted">Lien incomplet : aucun n\u2019annonce fourni.</p>'; return; }
+  trouver(function (s) { rendre(s); if (/[?&]auto=1/.test(location.search)) setTimeout(function () { window.print(); }, 600); });
+})();
+</script>
+</body>
+</html>

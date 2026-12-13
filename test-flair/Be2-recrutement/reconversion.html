@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e7e5e4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Be#switch">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="../assets/fonts/caveat.css">
+<title>Be#switch · Je me reconvertis · diagnostic de reconversion · Allier</title>
+<link rel="stylesheet" href="../assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/styles.css?v=20271213">
+</head>
+<body data-mode="reconversion">
+<div class="wrap">
+
+  <header class="top">
+    <div style="display:flex;width:100%;align-items:center;gap:10px;flex-wrap:wrap">
+      <a class="btn-beapps" href="../" title="Retour à la page d'accueil Be#apps">⌂</a>
+      <a class="logo" href="#">Be<span class="num2">#flair</span></a>
+      <a class="btn-beapps" href="guide.html" title="Guide d'utilisation (langage simple)" style="margin-left:auto;margin-right:0;width:auto;padding:0 16px;font-size:0.82rem">Guide</a>
+    </div>
+    <div class="sous">Voyez les recrutements avant qu'ils ne s'écrivent — la carte vivante du marché caché</div>
+  </header>
+  <hr class="sep">
+
+  <!-- ================= ESPACE CARTE VIVANTE (usager) ================= -->
+  <section id="vue-carte" class="cache">
+
+    <!-- Carte vivante (rendu par signaux.js) + bloc signalement autonome (l'onglet dédié n'existe que sur index.html) -->
+    <div id="kanshiSignaux"></div>
+
+    <!-- Signalement citoyen (bloc autonome, page dissociée sans onglets) -->
+    <div class="card" id="sgCapture" style="margin-top:12px"></div>
+  </section>
+
+  <!-- ================= ESPACE MARCHÉ CACHÉ DE L'EMPLOI (usager) ================= -->
+  <section id="vue-cache" class="cache">
+
+    <!-- Lien fonctionnel : retour vers la carte vivante -->
+    <div class="card" style="margin-bottom:12px">
+      <h3>Avant de candidater, regardez la carte <small>Les affiches « on recrute » capturées près de vous, datées et périmées d'office</small></h3>
+      <button class="btn ghost" onclick="espace('carte')">Voir la carte vivante →</button>
+    </div>
+
+    <div class="card hero">
+      <h3>Je cherche un emploi</h3>
+      <p class="muted" style="margin-top:6px">
+        Vous êtes en recherche d'emploi ou en reconversion : signalez votre volonté de trouver un emploi,
+        offre repérée ou non. Be#flair transmet votre présentation au référent emploi et prépare vos candidatures.
+        La différence : <b style="color:#fff">chaque lettre et chaque CV sont relus et validés
+        par un référent emploi — une vraie personne — avant tout envoi</b>. L'envoi part de votre adresse, en votre nom,
+        et vous gardez la main sur chaque candidature envoyée. L'objectif : constituer une cvthèque locale de compétences,
+        vivante et à jour sur le bassin.
+      </p>
+    </div>
+
+
+    <!-- Pont P44 : métiers recommandés par le diagnostic, reçus du diagnostic -->
+    <div class="card" id="cardMetiersRecos" style="display:none;margin-top:12px">
+      <h3>Vos métiers recommandés <small>pistes reçues du diagnostic — la candidature s'en sert</small></h3>
+      <div class="chips" id="metiersRecosChips" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>Me signaler et candidater <small>offre repérée ou non : votre volonté et vos compétences comptent d'abord · le conseiller vérifie la lettre et le CV avant chaque envoi à l'employeur · l'envoi part de votre adresse, en votre nom</small></h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
+        <div><label class="fl">Entreprise / structure de l'offre</label><input id="ofEntreprise" placeholder="Ex. : Boulangerie du Centre"></div>
+        <div><label class="fl">Poste proposé</label><input id="ofPoste" placeholder="Ex. : boulanger(ère)"></div>
+        <div><label class="fl">Commune de l'emploi</label><select id="cgVille"></select></div>
+        <div><label class="fl">Source de l'offre</label><input id="ofSource" placeholder="Ex. : affichette, recommandation, réseau…" style="min-width:180px"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+        <div><label class="fl">Nom</label><input id="cgNom" placeholder="Ex. : Dupont"></div>
+        <div><label class="fl">Prénom</label><input id="cgPrenom" placeholder="Ex. : Inès"></div>
+        <div><label class="fl">Mon email (réponses en direct)</label><input id="cgEmail" type="email" placeholder="vous@exemple.fr"></div>
+        <div><label class="fl">Mon téléphone</label><input id="cgTel" type="tel" placeholder="06 12 34 56 78"></div>
+      </div>
+      <label class="fl" for="candMetier" style="margin-top:8px">Métier / intitulé du poste visé</label>
+      <input id="candMetier" style="width:100%">
+      <label class="fl" for="candMsg" style="margin-top:8px">Ma lettre de motivation (message à l'employeur)</label>
+      <textarea id="candMsg" placeholder="Bonjour, je souhaite candidater…"></textarea>
+      <label class="fl" for="cgAtouts" style="margin-top:8px">Mes atouts (2 ou 3 points concrets : expérience, permis, disponibilité, mobilité…)</label>
+      <textarea id="cgAtouts" placeholder="Ex. : 5 ans de soudure TIG, permis B véhiculé, disponible immédiatement"></textarea>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:0.85rem">
+        <input type="checkbox" id="cgLiquidation" style="margin-top:2px">
+        <span>Je suis issu(e) d'une liquidation judiciaire du territoire (licenciement) : mon profil mérite une attention prioritaire.</span>
+      </label>
+      <hr class="sep" style="margin:14px 0">
+      <h3 style="font-size:0.9rem">Joindre mon CV</h3>
+      <p class="muted" style="margin-top:4px">Formats acceptés : .docx, .doc, .rtf, .txt, .odt. L'IA lit votre document pour compléter votre lettre.</p>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <input type="file" id="docJoint" accept=".docx,.doc,.rtf,.txt,.odt">
+        <button class="btn ghost" onclick="lireDocumentIA()">L'IA lit mon document →</button>
+        <span id="docStatut"></span>
+        <p class="muted" style="font-size:0.78rem;margin-top:6px">✍️ Lettre proposée par une intelligence artificielle à partir de votre document et de vos atouts. Relisez-la et modifiez-la librement : rien n'est envoyé sans votre validation et celle du référent emploi.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+        <button class="btn" onclick="candidatureOffre()">Envoyer ma candidature (vérifiée par le référent avant envoi)</button>
+        <span id="candStatut"></span>
+      </div>
+      <div id="cgJournal" style="margin-top:10px"></div>
+    </div>
+
+
+    <div class="card" style="margin-top:12px">
+      <h3>Notre charte : il y a toujours une personne derrière la machine <small>Ce que les plateformes 100 % automatiques ne proposent pas</small></h3>
+      <div class="grid g2" style="gap:10px;margin-top:10px" id="charteListe"></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card">
+        <h3>Comprendre la démarche et le label « Profil recommandé »</h3>
+        <div id="guideCache" style="margin-top:6px"></div>
+      </div>
+      <div class="card">
+        <h3>Modalités de recrutement proposées</h3>
+        <div class="grid" style="gap:10px;margin-top:10px" id="modListe"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ESPACE RECONVERSION (usager) ================= -->
+  <section id="vue-reconversion" class="cache">
+    <div class="card" style="margin-bottom:12px"><a class="btn ghost" href="candidat.html" style="display:inline-block;text-decoration:none">← Je cherche un emploi</a></div>
+    <!-- Je me reconvertis : questionnaire intégré (moteur ROME partagé), sans sous-fenêtre -->
+    <div class="card" style="margin-top:12px">
+      <h3>Je me reconvertis <small>répondez ici même : vos métiers recommandés se calculent dans la page</small></h3>
+      <p class="muted" style="margin-top:6px">Sept questions, reprises du diagnostic : votre métier actuel, votre parcours, vos savoir-être, votre motivation, vos contraintes et ce que vous ne voulez plus faire. Vos métiers recommandés s'affichent ici et alimentent votre candidature.</p>
+      <div id="reconversionQuiz"></div>
+      <p class="muted" style="font-size:0.78rem;margin-top:10px">Tout est ici : métiers recommandés, certifications mobilisables et passerelles se calculent dans cette page, sans en ouvrir d'autre.</p>
+    </div>
+  </section>
+
+  <!-- ================= ESPACE EMPLOYEUR ================= -->
+  <section id="vue-employeur" class="cache">
+
+    <!-- État civil de l'entreprise + déclaration de l'offre (rendu par signaux.js) : avant la description du poste -->
+    <div id="kanshiIdentite"></div>
+
+    <!-- Élément principal : la description du poste (module vivier de profils, intégré ici même) -->
+    <div class="card" style="margin-top:12px">
+      <h3><span style="color:#d61c20">1 ·</span> Décrire le poste à pourvoir <small>votre description détecte les savoir-faire requis (référentiel ROME) et met les candidatures du territoire en face de votre besoin</small></h3>
+      <p class="muted" style="margin-top:6px">Votre entreprise est déclarée dans la tuile « Mon entreprise ». Déclarez ici le poste et ses conditions, puis décrivez-le : l'analyse détecte les savoir-faire requis dans le référentiel ROME, suggère des métiers de référence et retient vos savoirs-être prioritaires. La tuile rouge passe ensuite à l'action.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+        <div style="position:relative"><label class="fl">Métier</label>
+          <input id="qrMetier" autocomplete="off" placeholder="Ex. : soudeur, aide à domicile, cuisinier…">
+          <div id="qrMetierListe" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:2px;z-index:40;background:var(--fond,#fff);border:1px solid var(--bord,#ddd);border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.14);max-height:210px;overflow:auto"></div></div>
+        <div><label class="fl">Type de contrat</label><input id="qrContrat" list="qrContrats" autocomplete="off" placeholder="CDI, CDD, intérim…"></div>
+        <datalist id="qrContrats"><option>CDI</option><option>CDD</option><option>Intérim</option><option>CDD saisonnier</option><option>Apprentissage</option><option>Contrat de professionnalisation</option><option>Temps partiel</option></datalist>
+        <div><label class="fl">Heures / semaine <span class="muted">(facultatif)</span></label><input id="qrHeures" type="number" min="1" max="39" step="0.5" style="width:110px" placeholder="Ex. : 35"></div>
+        <div><label class="fl">Rémunération mensuelle brute</label><input id="qrRemu" placeholder="Ex. : SMIC, 1 900 € brut, selon expérience…"></div>
+      </div>
+      <div id="posteDesc" style="margin-top:10px"></div>
+    </div>
+
+    <!-- Tuile d'action sur fond rouge : passer à l'action -->
+    <!-- Potentiel de candidats du bassin (rendu par poste-desc.js) -->
+    <!-- Brouillon de l’offre : enregistré sans déposer ; l’offre est validée au clic « Déposer l’offre » -->
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn ghost" id="pdBrouillon" title="Enregistre le brouillon de l’offre sur cet appareil">💾 Enregistrer le brouillon</button>
+      <span class="muted" style="font-size:0.78rem">Le brouillon reste sur cet appareil · l’offre n’est validée qu’en cliquant « Déposer l’offre ».</span>
+    </div>
+
+    <div id="pdPotentiel" class="card" style="margin-top:12px;background:#ecfdf5;border:1px solid #86efac"></div>
+
+    <div class="card hero" style="margin-top:12px">
+
+      <h3>Passer à l'action</h3>
+      <p class="muted" style="margin-top:6px">Action par défaut : chiffrez ce que coûte le poste vacant, puis déposez l'offre.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn" id="pdSimuler" title="Action par défaut : chiffrez ce que coûte un poste non pourvu">💰 Simuler le coût du poste vacant</button>
+        <button class="btn ghost" id="pdElargir">Élargir la recherche</button>
+        <button class="btn" id="pdDeposer">Déposer l'offre</button>
+        <button class="btn ghost" id="pdAffichette">🏷️ Générer une affichette</button>
+      </div>
+      <div id="pdStatut" style="margin-top:14px;font-size:0.82rem;color:#1c1917"></div>
+      <div id="pdVivierZone" class="card" style="display:none;margin-top:12px"></div>
+    </div>
+
+    <!-- Statut « Profil recommandé » (rendu par signaux.js dans kanshiQR) -->
+    <div id="kanshiQR" style="margin-top:12px"></div>
+
+  </section>
+
+  <!-- ================= ESPACE OPERATEUR ================= -->
+  <section id="vue-pro" class="cache">
+
+    <!-- Observatoire : carte vivante + gestion des signaux (rendu par signaux.js) -->
+    <div class="tabs">
+      <span class="tab-grp">Opérateur</span>
+      <button id="t-tdb" onclick="vuePro('tdb')">Tableau de bord</button>
+      <button id="t-signaux" class="actif" onclick="vuePro('signaux')">Carte &amp; signaux</button>
+      <button id="t-empl" onclick="vuePro('empl')">Suivi des Employeurs</button>
+      <span class="tab-grp">Candidats</span>
+      <button id="t-jd" onclick="vuePro('jd')">Suivi des candidats</button>
+      <button id="t-camp" onclick="vuePro('camp')">Candidature à valider</button>
+      <button id="t-rappro" onclick="vuePro('rappro')">Rapprochement offre / demande</button>
+    </div>
+
+    <div id="pro-signaux" class="cache"><div id="proSignaux"></div></div>
+
+    <!-- Tableau de bord de la chaîne : entonnoir, indicateurs, dossiers (rendu par tdb-chaine.js) -->
+    <div id="pro-tdb" class="cache"></div>
+
+    <!-- Suivi des employeurs : affichettes, qualification, statuts Profil recommande -->
+    <div id="pro-empl" class="cache">
+      <div class="card">
+        <h3>Suivi des employeurs <small>affichettes déclarées, statut de qualification et statuts « Profil recommandé » délivrés</small></h3>
+        <div id="proEmployeurs"></div>
+      </div>
+    </div>
+
+    <div id="pro-camp" class="cache">
+      <div class="card">
+        <h3>Candidatures à relire avant envoi <small>La machine propose les lettres · vous, référent emploi, validez chaque envoi · statut conservé sur le serveur</small></h3>
+        <p class="muted" style="margin-top:8px">Une candidature n'est envoyée qu'après lecture humaine. Vous pouvez également valider l'ensemble après vérification.</p>
+      </div>
+      <div id="campRes" style="margin-top:12px"></div>
+    </div>
+
+    <!-- Rapprochement offre/demande : competences identifiees/recherchees + metier, profils recommandes en priorite -->
+    <div id="pro-rappro" class="cache">
+      <div class="card">
+        <h3>Rapprochement offre / demande <small>les besoins des employeurs face aux candidatures du territoire, sur le métier et les compétences identifiées / recherchées</small></h3>
+        <p class="muted" style="margin-top:8px">Chaque besoin (signal frais du bassin, signal qualifié, poste décrit par un employeur) est confronté aux candidatures réelles et au parcours de démonstration : mots du métier, compétences validées à la qualification, atouts et lettres. Les profils recommandés (★) passent en tête de chaque liste. 🤖 Le rapprochement est calculé automatiquement (métier, compétences, commune) : une aide au tri, chaque proposition peut être contestée et le choix final du référent emploi reste entier.</p>
+        <button class="btn" onclick="rapproLancer()">🔄 Rapprocher les offres et les candidatures</button>
+      </div>
+      <div id="rapproRes" style="margin-top:12px"></div>
+    </div>
+
+    <!-- Suivi des candidats -->
+    <div id="pro-jd" class="cache">
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px">
+        <select id="filtreCand" onchange="afficherCandidats()">
+          <option value="tous">Tous les candidats</option>
+          <option value="labels">Labellisés « Profil recommandé »</option>
+          <option value="attente">En cours de parcours</option>
+        </select>
+        <span class="muted" style="margin-left:auto">Suivi individualisé · Moulins, Montluçon, Vichy, Montmarault…</span>
+      </div>
+      <div class="grid g2" id="listeCandidats"></div>
+      <div class="card" style="margin-top:12px">
+        <h3>Engagement des entreprises</h3>
+        <p class="muted" style="margin-top:8px">• Les entreprises s'engagent à labelliser les profils reçus mais non retenus.<br>
+        • Proposition d'adhésion au dispositif « Les entreprises s'engagent ».<br>
+        • Le canal de recrutement initial (ETT ou RPE) est préservé, y compris sur le plan commercial.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bottom">
+    Be<span class="num2">#flair</span> · application Be#apps · périmètre : Allier (03) · sources : signaux publics capturés sur le terrain, répertoire Sirene (licence Etalab), IA locale (analyse de métier). Chaque signal est daté et périmé d'office. L'IA (rédaction de lettres, analyse de métier, rapprochement) ne produit que des propositions, relues et validées par une personne du territoire avant tout effet. Données personnelles et droits : voir la notice d'information.
+  </footer>
+</div>
+
+<script src="epci-allier.js"></script>
+<script src="../socle-esc.js"></script>
+<script src="../socle-pictos.js?v=5"></script>
+<script src="../assets/vendor/qrcode-generator.js"></script>
+<script src="../assets/vendor/leaflet.js"></script>
+<script src="assets/kanshi.js?v=20271214b"></script>
+<script src="assets/rappro.js?v=6"></script>
+<script src="assets/communes-03.js?v=1"></script>
+<script src="assets/epci-03.js?v=1"></script>
+<script src="assets/ft-marche-03.js?v=1"></script>
+<script src="assets/signaux/01-sg-tete.js?v=20261210"></script>
+<script src="assets/signaux/02-sg-communes.js?v=20261210"></script>
+<script src="assets/signaux/03-sg-persistance.js?v=20261210"></script>
+<script src="assets/signaux/04-sg-labels.js?v=20261210"></script>
+<script src="assets/signaux/05-sg-sync.js?v=20261210"></script>
+<script src="assets/signaux/06-sg-fraicheur.js?v=20261210"></script>
+<script src="assets/signaux/07-sg-detection.js?v=20261210"></script>
+<script src="assets/signaux/08-sg-ajout.js?v=20271214"></script>
+<script src="assets/signaux/09-sg-qualification.js?v=20271212"></script>
+<script src="assets/signaux/10-sg-demo.js?v=20261210"></script>
+<script src="assets/signaux/11-sg-carte-svg.js?v=20261210"></script>
+<script src="assets/signaux/12-sg-fond-osm.js?v=20261210"></script>
+<script src="assets/signaux/13-sg-epci.js?v=20261210"></script>
+<script src="assets/signaux/14-sg-plein-ecran.js?v=20261210"></script>
+<script src="assets/signaux/15-sg-liste.js?v=20271213c"></script>
+<script src="assets/signaux/16-sg-capture.js?v=20271214b"></script>
+<script src="assets/signaux/17-sg-employeur-qr.js?v=20271213b"></script>
+<script src="assets/signaux/18-sg-operateur.js?v=20261210"></script>
+<script src="assets/signaux/19-sg-candidater.js?v=20261210"></script>
+<script src="assets/signaux/20-sg-citoyen.js?v=20271213"></script>
+<script src="assets/signaux/21-sg-qr-citoyen.js?v=20271212"></script>
+<script src="assets/signaux/22-sg-rendu.js?v=20261210"></script>
+<script src="../assets/be-rec.js?v=2"></script>
+<script src="../Be2-diagnostic/rome-data.js?v=20261210"></script>
+<script src="../Be2-diagnostic/assets/app/02-decodage.js?v=20261210"></script>
+<script src="../Be2-diagnostic/assets/app/03-savoir-etre.js?v=20261210"></script>
+<script src="../Be2-diagnostic/assets/app/04-analyseur.js?v=20261210"></script>
+<script src="../Be2-diagnostic/assets/app/08-certifs.js?v=20261210"></script>
+<script src="../Be2-diagnostic/assets/app/21-modale-poste.js?v=20270101"></script>
+<script src="assets/poste-desc.js?v=43"></script>
+<script src="../Be2-diagnostic/certifs-data.js?v=20261219"></script>
+<script src="../Be2-diagnostic/assets/app/28-exposition-ia.js?v=20261213"></script>
+<script src="assets/reconversion-candidat.js?v=39"></script>
+<script src="assets/tdb-chaine.js?v=2"></script>
+<script src="../assets/autosave.js"></script>
+<script>
+/* ---------- Pont P44 : métiers recommandés reçus du diagnostic ----------
+   Le diagnostic (Nouvelle Vie pro) n'est plus intégré en sous-fenêtre ;
+   ouvert seul, il transmet ses métiers recommandés (?metiers=a|b|c) :
+   ils deviennent des puces cliquables qui préremplissent le métier visé
+   de la candidature. */
+(function () {
+  var m = /[?&]metiers=([^&]+)/.exec(location.search || "");
+  if (m) {
+    var metiers = decodeURIComponent(m[1].replace(/\+/g, " ")).split("|").filter(function (x) { return x && x.trim(); });
+    var card = document.getElementById("cardMetiersRecos");
+    var chips = document.getElementById("metiersRecosChips");
+    if (metiers.length && card && chips && typeof esc === "function") {
+      card.style.display = "";
+      chips.innerHTML = metiers.map(function (met) {
+        return '<button class="btn ghost" data-metier="' + esc(met) + '" style="margin:2px">🎯 ' + esc(met) + '</button>';
+      }).join("");
+      chips.querySelectorAll("[data-metier]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var inp = document.getElementById("candMetier");
+          if (inp) { inp.value = b.getAttribute("data-metier"); inp.focus(); }
+          if (typeof espace === "function") espace("cache");
+          document.getElementById("candMetier").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+    }
+  }
+})();
+</script>
+<script>/* Sauvegarde automatique Be#flair : toutes les 5 minutes et à la fermeture, fichier donnees/be2-<appareil>.json */
+AUTOSAVE.init({ app: "be2", minutes: 5, prefixes: ["be2-"] });</script>
+</body>
+</html>

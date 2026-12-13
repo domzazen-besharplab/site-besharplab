@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1c1917">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Be#flair">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="../assets/fonts/caveat.css">
+<title>Be#flair · Signalement express d'un recrutement</title>
+<link rel="stylesheet" href="assets/styles.css?v=20271213">
+<style>
+/* ===== waze.html — signalement express « à la Waze » (voiture / marche) =====
+   Charte : noir structure, blanc surfaces, rouge #d61c20 = l'action unique.
+   Une seule action rouge visible par écran ; cibles >= 64 px ; pouce en bas. */
+.wz-voile { display: none; }
+.wz-ecran { display: none; }
+.wz-ecran.actif { display: block; }
+.wz-cible { display: block; width: min(72vw, 260px); height: min(72vw, 260px); margin: 22px auto; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 6px rgba(214,28,32,.18), 0 18px 40px rgba(28,25,23,.35); background: var(--accent); color: #fff; font: inherit; font-weight: 800; font-size: 1.35rem; cursor: pointer; }
+.wz-cible:active { transform: scale(.96); }
+.wz-cible small { display: block; font-weight: 400; font-size: .8rem; margin-top: 6px; opacity: .85; }
+.wz-choix { display: block; text-align: left; width: 100%; background: var(--panel); color: var(--ink); font: inherit; border-radius: 14px; padding: 18px; margin-top: 12px; cursor: pointer; border: 2px solid var(--border); min-height: 64px; }
+.wz-choix h4 { font-size: 1.05rem; }
+.wz-choix p { color: var(--muted); font-size: .82rem; margin-top: 2px; }
+.wz-choix-express { border-color: var(--accent); }
+.wz-etape { display: none; }
+.wz-etape.actif { display: block; }
+.wz-cat { display: block; width: 100%; text-align: left; background: var(--panel); color: var(--ink); border: 2px solid var(--border); border-radius: 12px; padding: 14px 16px; font: inherit; margin-top: 10px; min-height: 64px; cursor: pointer; }
+.wz-cat:active { border-color: var(--accent); }
+.wz-puces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wz-puce { border: 2px solid var(--border); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 10px 16px; font: inherit; font-size: .85rem; font-weight: 700; min-height: 44px; cursor: pointer; }
+.wz-puce.choisi { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.wz-barre { height: 4px; background: var(--border); border-radius: 4px; margin: 10px 0 4px; }
+.wz-barre > i { display: block; height: 4px; border-radius: 4px; background: var(--accent); }
+.wz-conf { text-align: center; padding: 40px 10px; }
+.wz-conf .banzai { font-size: 2rem; }
+.wz-mini { margin-top: 10px; font-size: .8rem; color: var(--muted); }
+.wz-item { border-top: 1px solid var(--border); padding: 10px 2px; font-size: .85rem; }
+.wz-item b { font-weight: 800; }
+.wz-retour { margin-top: 16px; }
+</style>
+</head>
+<!-- Page cible du QR citoyen « signalement express » : deux parcours,
+     voiture (1 clic, zéro lecture) et marche (3 étapes franchissables).
+     Hors ligne garanti : localStorage d'abord, sync /api/be2-signaux ensuite
+     (fusion côté serveur par identifiant, la version récente l'emporte).
+     Conforme à la qualification référent emploi : source explicite, durée 7 j. -->
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <a class="btn-beapps" href="index.html?espace=carte&amp;usager=1" title="La carte vivante du bassin">⌂</a>
+      <a class="logo" href="waze.html">Be<span class="num2">#flair</span></a>
+      <span class="banzai">le talent est local, la solution aussi.</span>
+      <div class="sous">Signalement express d'un recrutement · anonyme · <span id="wzZone">localisation…</span></div>
+    </div>
+  </header>
+  <hr class="sep">
+
+  <!-- ============ ÉCRAN 1 : CHOIX DU PARCOURS ============ -->
+  <section class="wz-ecran actif" id="wzAccueil">
+    <div class="card">
+      <h3>Un recrutement à signaler ?</h3>
+      <button class="wz-choix wz-choix-express" onclick="wzVoir('wzVoiture')">
+        <h4>En voiture — express</h4>
+        <p>Un seul clic, sans lecture. Position et heure automatiques.</p>
+      </button>
+      <button class="wz-choix" onclick="wzVoir('wzMarche')">
+        <h4>En marchant — détaillé</h4>
+        <p>Catégorie, métier, contrat. Chaque étape est facultative.</p>
+      </button>
+      <a class="wz-choix" href="index.html?espace=carte&amp;usager=1">
+        <h4>Voir la carte vivante</h4>
+        <p>Les recrutements signalés autour de vous, vérifiés par le référent emploi.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ ÉCRAN 2 : MODE VOITURE ============ -->
+  <section class="wz-ecran" id="wzVoiture">
+    <div class="card" style="text-align:center;background:var(--accent-soft);border-color:var(--accent)">
+      <h3>Mode voiture · ne lisez pas, tapez</h3>
+    </div>
+    <button class="wz-cible" id="wzCible" onclick="wzExpress()">
+      Ça recrute ici
+      <small>position + heure automatiques</small>
+    </button>
+    <div style="text-align:center">
+      <button class="btn" style="background:var(--panel);color:var(--ink);border-color:var(--border)" onclick="wzVoir('wzAccueil')">Annuler</button>
+    </div>
+    <div id="wzConfVoiture" class="card wz-conf wz-voile" style="margin-top:14px">
+      <div class="banzai">Signalé, merci !</div>
+      <p class="muted">Publié après vérification par le référent emploi, visible 7 jours.</p>
+      <button class="btn" onclick="wzVoir('wzAccueil')">Terminer</button>
+    </div>
+  </section>
+
+  <!-- ============ ÉCRAN 3 : MODE MARCHE ============ -->
+  <section class="wz-ecran" id="wzMarche">
+    <div class="wz-barre"><i id="wzProg" style="width:33%"></i></div>
+    <div class="wz-etape actif" id="wzE1">
+      <div class="card">
+        <h3>Qu'avez-vous vu ?</h3>
+        <button class="wz-cat" onclick="wzCat('affichette')">Affichette / vitrine « on recrute »</button>
+        <button class="wz-cat" onclick="wzCat('chantier')">Chantier / intérim sur place</button>
+        <button class="wz-cat" onclick="wzCat('salon')">Salon / forum recrutement</button>
+        <button class="wz-cat" onclick="wzCat('annonce')">Annonce affichée (photo possible plus tard)</button>
+      </div>
+    </div>
+    <div class="wz-etape" id="wzE2">
+      <div class="card">
+        <h3>Le métier <small>facultatif — tapez ou passez</small></h3>
+        <input id="wzMetier" placeholder="Ex. : cariste, vendeur, maçon…" style="width:100%;padding:12px;border:2px solid var(--border);border-radius:12px;font:inherit;margin-top:8px">
+        <h3 style="margin-top:14px">Le contrat</h3>
+        <div class="wz-puces">
+          <button class="wz-puce" onclick="wzContrat(this,'CDI')">CDI</button>
+          <button class="wz-puce" onclick="wzContrat(this,'CDD')">CDD</button>
+          <button class="wz-puce" onclick="wzContrat(this,'Intérim')">Intérim</button>
+          <button class="wz-puce" onclick="wzContrat(this,'Saisonnier')">Saisonnier</button>
+          <button class="wz-puce" onclick="wzContrat(this,'Apprentissage')">Apprentissage</button>
+          <button class="wz-puce" onclick="wzContrat(this,'')">Je ne sais pas</button>
+        </div>
+      </div>
+    </div>
+    <div class="wz-etape" id="wzE3">
+      <div class="card">
+        <h3>Récapitulatif <small>anonyme, géolocalisé, 7 jours</small></h3>
+        <div id="wzRecap" class="wz-mini"></div>
+      </div>
+      <button class="btn" style="width:100%;margin-top:12px;min-height:64px" onclick="wzEnvoyerMarche()">Signaler</button>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button class="btn" style="background:var(--panel);color:var(--ink);border-color:var(--border);min-height:64px;flex:1" onclick="wzAvance()">Suivant →</button>
+      <button class="btn" style="background:var(--panel);color:var(--muted);border-color:var(--border);min-height:64px;flex:1" onclick="wzVoir('wzAccueil')">Quitter</button>
+      <button class="btn" style="background:var(--panel);color:var(--muted);border-color:var(--border);min-height:64px" onclick="wzEffacerTout()" title="Efface la catégorie, le métier et le contrat saisis (aucun envoi)">Tout effacer</button>
+    </div>
+  </section>
+
+  <footer class="bottom">
+    Be<span class="num2">#flair</span> · signalement anonyme, sans compte · chaque signal est daté, vérifié par une vraie personne avant publication.
+  </footer>
+</div>
+
+<script>
+/* ===== Be#flair · signalement express — hors ligne garanti, puis sync =====
+   Signal au même format que la chaîne signaux.js (fusion par identifiant),
+   source explicite pour la qualification référent emploi. */
+var WZ_CLE = "be2-flair-signaux";       /* même convention que sg-persistance */
+var WZ_DUREE = 7;                       /* jours, express et marche */
+var wzEtat = { cat: "", contrat: "", metier: "" };
+
+function wzVoir(id) {
+  var ecrans = document.querySelectorAll(".wz-ecran");
+  for (var i = 0; i < ecrans.length; i++) ecrans[i].classList.remove("actif");
+  document.getElementById(id).classList.add("actif");
+  window.scrollTo(0, 0);
+}
+
+/* ---------- tout effacer (formulaire du mode marche) ---------- */
+function wzEffacerTout() {
+  wzEtat = { cat: "", contrat: "", metier: "" };
+  var m = document.getElementById("wzMetier");
+  if (m) m.value = "";
+  var pus = document.querySelectorAll(".wz-puce");
+  for (var i = 0; i < pus.length; i++) pus[i].classList.remove("choisi");
+  var etapes = ["wzE1", "wzE2", "wzE3"];
+  for (var j = 0; j < etapes.length; j++) document.getElementById(etapes[j]).classList.remove("actif");
+  document.getElementById("wzE1").classList.add("actif");
+  document.getElementById("wzProg").style.width = "33%";
+  wzVoir("wzMarche");
+}
+
+/* ---------- localisation ---------- */
+var wzPos = null;
+function wzLocaliser() {
+  if (!navigator.geolocation) { document.getElementById("wzZone").textContent = "position indisponible"; return; }
+  navigator.geolocation.getCurrentPosition(function (p) {
+    wzPos = { lat: Math.round(p.coords.latitude * 1e5) / 1e5, lon: Math.round(p.coords.longitude * 1e5) / 1e5 };
+    /* floutage à ~100 m pour l'affichage public */
+    document.getElementById("wzZone").textContent =
+      wzPos.lat.toFixed(2) + " · " + wzPos.lon.toFixed(2) + " (flouté à 100 m)";
+  }, function () {
+    document.getElementById("wzZone").textContent = "position refusée (le signalement reste possible)";
+  }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+}
+wzLocaliser();
+
+/* ---------- stockage hors ligne ---------- */
+function wzCharger() {
+  try { return JSON.parse(localStorage.getItem(WZ_CLE) || "[]"); } catch (e) { return []; }
+}
+function wzSauver(liste) {
+  try { localStorage.setItem(WZ_CLE, JSON.stringify(liste)); return true; }
+  catch (e) { return false; }
+}
+function wzNouveau(texte, metier, contrat) {
+  var liste = wzCharger();
+  var s = {
+    id: "S-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 36).toString(36),
+    dateISO: new Date().toISOString(),
+    entreprise: "Signalement citoyen",
+    metier: metier || "(non précisé)",
+    texte: texte,
+    contrat: contrat || "",
+    source: "Signalement express QR",
+    duree: WZ_DUREE,
+    statut: "À qualifier"
+  };
+  if (wzPos) { s.lat = wzPos.lat; s.lon = wzPos.lon; }
+  /* déduplication express : on rafraîchit plutôt que doubler */
+  for (var i = 0; i < liste.length; i++) {
+    if (liste[i].source === s.source && !wzPerime(liste[i])) {
+      liste[i].dateISO = s.dateISO; if (wzPos) { liste[i].lat = s.lat; liste[i].lon = s.lon; }
+      wzSauver(liste); wzSync(); return liste[i];
+    }
+  }
+  liste.unshift(s); wzSauver(liste); wzSync(); return s;
+}
+function wzPerime(s) {
+  return s && s.dateISO && (Date.now() - new Date(s.dateISO).getTime()) > (s.duree || WZ_DUREE) * 864e5;
+}
+
+/* ---------- synchronisation (fusion serveur, jamais d'écrasement) ---------- */
+function wzSync() {
+  try {
+    fetch("/api/be2-signaux", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ signaux: wzCharger(), labels: [] })
+    }).catch(function () {});
+  } catch (e) { /* hors ligne : le local suffit */ }
+}
+
+/* ---------- parcours voiture : 1 clic ---------- */
+function wzExpress() {
+  wzNouveau("Recrutement repéré en voiture (signalement express, sans détail)", "", "");
+  document.getElementById("wzCible").style.display = "none";
+  var conf = document.getElementById("wzConfVoiture");
+  conf.classList.remove("wz-voile");
+  if (navigator.vibrate) navigator.vibrate(80);
+}
+
+/* ---------- parcours marche : 3 étapes franchissables ---------- */
+function wzCat(c) {
+  wzEtat.cat = c;
+  wzAvance();
+}
+function wzContrat(btn, c) {
+  wzEtat.contrat = c;
+  var pus = document.querySelectorAll(".wz-puce");
+  for (var i = 0; i < pus.length; i++) pus[i].classList.remove("choisi");
+  btn.classList.add("choisi");
+}
+function wzAvance() {
+  var etapes = ["wzE1", "wzE2", "wzE3"];
+  for (var i = 0; i < etapes.length; i++) {
+    var el = document.getElementById(etapes[i]);
+    if (el.classList.contains("actif") && i < 2) {
+      el.classList.remove("actif");
+      document.getElementById(etapes[i + 1]).classList.add("actif");
+      document.getElementById("wzProg").style.width = ((i + 2) / 3 * 100) + "%";
+      if (i + 1 === 2) wzRemplirRecap();
+      return;
+    }
+  }
+}
+function wzRemplirRecap() {
+  wzEtat.metier = document.getElementById("wzMetier").value.trim();
+  var cats = { affichette: "Affichette / vitrine", chantier: "Chantier / intérim", salon: "Salon / forum", annonce: "Annonce affichée" };
+  document.getElementById("wzRecap").innerHTML =
+    "<div class='wz-item'><b>Lieu :</b> " + (wzPos ? wzPos.lat.toFixed(2) + " · " + wzPos.lon.toFixed(2) + " (flouté)" : "non géolocalisé") + "</div>" +
+    "<div class='wz-item'><b>Catégorie :</b> " + (cats[wzEtat.cat] || "non précisée") + "</div>" +
+    "<div class='wz-item'><b>Métier :</b> " + (wzEtat.metier || "non précisé") + "</div>" +
+    "<div class='wz-item'><b>Contrat :</b> " + (wzEtat.contrat || "non précisé") + "</div>" +
+    "<div class='wz-item'><b>Durée :</b> 7 jours, vérification référent emploi avant publication.</div>";
+}
+function wzEnvoyerMarche() {
+  var cats = { affichette: "Affichette « on recrute »", chantier: "Chantier / intérim sur place", salon: "Salon / forum recrutement", annonce: "Annonce affichée" };
+  wzNouveau((cats[wzEtat.cat] || "Recrutement repéré à pied") +
+    (wzEtat.metier ? " · métier : " + wzEtat.metier : "") +
+    (wzEtat.contrat ? " · contrat : " + wzEtat.contrat : ""),
+    wzEtat.metier, wzEtat.contrat);
+  wzVoir('wzAccueil');
+}
+
+/* ---------- synchronisation : confirmation silencieuse ---------- */
+window.addEventListener("online", wzSync);
+</script>
+</body>
+</html>
