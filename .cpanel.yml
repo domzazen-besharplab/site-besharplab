@@ -6,8 +6,11 @@ deployment:
   tasks:
     - export DEPLOYPATH=$HOME/public_html/
     - /bin/cp -f index.html $DEPLOYPATH
+    - /bin/cp -f .htaccess $DEPLOYPATH
     - /bin/cp -Rf flair $DEPLOYPATH
     - /bin/cp -Rf read $DEPLOYPATH
     - /bin/cp -Rf reuse $DEPLOYPATH
     - /bin/cp -Rf conseil $DEPLOYPATH
     - /bin/cp -Rf demo $DEPLOYPATH
+    - /bin/cp -Rf api $DEPLOYPATH
+    - /bin/cp -Rf test-flair $DEPLOYPATH
