@@ -14,6 +14,7 @@ deployment:
     - /bin/cp -Rf conseil $DEPLOYPATH
     - /bin/cp -Rf demo $DEPLOYPATH
     - /bin/cp -Rf api $DEPLOYPATH
+    - /bin/cp -Rf apps $DEPLOYPATH
     - /bin/cp -Rf test-kanshi $DEPLOYPATH
     - /bin/cp -Rf test-sato $DEPLOYPATH
     - /bin/rm -rf $DEPLOYPATH/flair
@@ -21,3 +22,4 @@ deployment:
     - /bin/rm -rf $DEPLOYPATH/reuse
     - /bin/rm -rf $DEPLOYPATH/test-flair
     - /bin/rm -rf $DEPLOYPATH/test-reuse
+
