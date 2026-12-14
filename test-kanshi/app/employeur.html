@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e7e5e4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Be#flair">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="../assets/fonts/caveat.css">
+<title>Be#flair · Emploi Local · Espace employeur · Allier</title>
+<link rel="stylesheet" href="../assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/styles.css?v=20271213">
+</head>
+<body data-mode="employeur">
+<div class="wrap">
+
+  <header class="top">
+    <div style="display:flex;width:100%;align-items:center;gap:10px;flex-wrap:wrap">
+      <a class="btn-beapps" href="../" title="Retour à la page d'accueil Be#apps">⌂</a>
+      <a class="logo" href="#">Be<span class="num2">#flair</span></a>
+      <a class="btn-beapps" href="guide.html" title="Guide d'utilisation (langage simple)" style="margin-left:auto;margin-right:0;width:auto;padding:0 16px;font-size:0.82rem">Guide</a>
+    </div>
+    <div class="sous">Voyez les recrutements avant qu'ils ne s'écrivent — la carte vivante du marché caché</div>
+  </header>
+  <hr class="sep">
+
+  <!-- ================= ESPACE CARTE VIVANTE (usager) ================= -->
+  <section id="vue-carte" class="cache">
+
+    <!-- Carte vivante (rendu par signaux.js) + bloc signalement autonome (l'onglet dédié n'existe que sur index.html) -->
+    <div id="kanshiSignaux"></div>
+
+    <!-- Signalement citoyen (bloc autonome, page dissociée sans onglets) -->
+    <div class="card" id="sgCapture" style="margin-top:12px"></div>
+
+  </section>
+
+
+
+  <!-- ================= ESPACE EMPLOYEUR ================= -->
+  <section id="vue-employeur" class="cache">
+
+    <!-- État civil de l'entreprise + déclaration de l'offre (rendu par signaux.js) : avant la description du poste -->
+    <div id="kanshiIdentite"></div>
+
+    <!-- Élément principal : la description du poste (module vivier de profils, intégré ici même) -->
+    <div class="card" style="margin-top:12px">
+      <h3><span style="color:#d61c20">1 ·</span> Décrire le poste à pourvoir <small>votre description détecte les savoir-faire requis (référentiel ROME) et met les candidatures du territoire en face de votre besoin</small></h3>
+      <p class="muted" style="margin-top:6px">Votre entreprise est déclarée dans la tuile « Mon entreprise ». Déclarez ici le poste et ses conditions, puis décrivez-le : l'analyse détecte les savoir-faire requis dans le référentiel ROME, suggère des métiers de référence et retient vos savoirs-être prioritaires. La tuile rouge passe ensuite à l'action.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+        <div style="position:relative"><label class="fl">Métier</label>
+          <input id="qrMetier" autocomplete="off" placeholder="Ex. : soudeur, aide à domicile, cuisinier…">
+          <div id="qrMetierListe" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:2px;z-index:40;background:var(--fond,#fff);border:1px solid var(--bord,#ddd);border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.14);max-height:210px;overflow:auto"></div></div>
+        <div><label class="fl">Type de contrat</label><input id="qrContrat" list="qrContrats" autocomplete="off" placeholder="CDI, CDD, intérim…"></div>
+        <datalist id="qrContrats"><option>CDI</option><option>CDD</option><option>Intérim</option><option>CDD saisonnier</option><option>Apprentissage</option><option>Contrat de professionnalisation</option><option>Temps partiel</option></datalist>
+        <div><label class="fl">Heures / semaine <span class="muted">(facultatif)</span></label><input id="qrHeures" type="number" min="1" max="39" step="0.5" style="width:110px" placeholder="Ex. : 35"></div>
+        <div><label class="fl">Rémunération mensuelle brute</label><input id="qrRemu" placeholder="Ex. : SMIC, 1 900 € brut, selon expérience…"></div>
+      </div>
+      <div id="posteDesc" style="margin-top:10px"></div>
+    </div>
+
+    <!-- Tuile d'action sur fond rouge : passer à l'action -->
+    <!-- Potentiel de candidats du bassin (rendu par poste-desc.js) -->
+    <!-- Brouillon de l’offre : enregistré sans déposer ; l’offre est validée au clic « Déposer l’offre » -->
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn ghost" id="pdBrouillon" title="Enregistre le brouillon de l’offre sur cet appareil">💾 Enregistrer le brouillon</button>
+      <span class="muted" style="font-size:0.78rem">Le brouillon reste sur cet appareil · l’offre n’est validée qu’en cliquant « Déposer l’offre ».</span>
+    </div>
+
+    <div id="pdPotentiel" class="card" style="margin-top:12px;background:#ecfdf5;border:1px solid #86efac"></div>
+
+    <div class="card hero" style="margin-top:12px">
+
+      <h3>Passer à l'action</h3>
+      <p class="muted" style="margin-top:6px">Action par défaut : chiffrez ce que coûte le poste vacant, puis déposez l'offre.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn" id="pdSimuler" title="Action par défaut : chiffrez ce que coûte un poste non pourvu">💰 Simuler le coût du poste vacant</button>
+        <button class="btn ghost" id="pdElargir">Élargir la recherche</button>
+        <button class="btn" id="pdDeposer">Déposer l'offre</button>
+        <button class="btn ghost" id="pdAffichette">🏷️ Générer une affichette</button>
+      </div>
+      <div id="pdStatut" style="margin-top:14px;font-size:0.82rem;color:#1c1917"></div>
+      <div id="pdVivierZone" class="card" style="display:none;margin-top:12px"></div>
+    </div>
+
+    <!-- Statut « Profil recommandé » (rendu par signaux.js dans kanshiQR) -->
+    <div id="kanshiQR" style="margin-top:12px"></div>
+
+    <!-- Candidatures transmises par le référent emploi : acceptation, rendez-vous, déclinaison -->
+    <div id="emplRecues"></div>
+
+  </section>
+
+
+  <!-- ====== AMARRAGES (masqués) : conteneurs exigés par les modules chargés (kanshi.js, signaux, tdb) —
+       sans vocation sur cet espace : jamais affichés, aucune visibilité candidature/opérateur ici. ====== -->
+  <div aria-hidden="true" style="display:none">
+    <div id="charteListe"></div>
+    <div id="cgJournal"></div>
+    <select id="filtreCand"><option value="tous">tous</option></select>
+    <div id="kAnal"></div>
+    <div id="campRes"></div>
+    <div id="proSignaux"></div>
+    <div id="proEmployeurs"></div>
+    <div id="pro-tdb"></div>
+    <div id="pro-empl"></div>
+    <div id="pro-jd"></div>
+    <div id="pro-camp"></div>
+    <div id="pro-rappro"></div>
+  </div>
+
+  <footer class="bottom">
+    Be<span class="num2">#flair</span> · application Be#apps · périmètre : Allier (03) · sources : signaux publics capturés sur le terrain, répertoire Sirene (licence Etalab), IA locale (analyse de métier). Chaque signal est daté et périmé d'office. L'IA (rédaction de lettres, analyse de métier, rapprochement) ne produit que des propositions, relues et validées par une personne du territoire avant tout effet. Données personnelles et droits : voir la notice d'information.
+  </footer>
+</div>
+
+<script src="epci-allier.js"></script>
+<script src="../socle-esc.js"></script>
+<script src="../socle-pictos.js?v=5"></script>
+<script src="../assets/vendor/qrcode-generator.js"></script>
+<script src="../assets/vendor/leaflet.js"></script>
+<script src="assets/kanshi.js?v=20271214b"></script>
+<script src="assets/rappro.js?v=6"></script>
+<script src="assets/communes-03.js?v=1"></script>
+<script src="assets/epci-03.js?v=1"></script>
+<script src="assets/ft-marche-03.js?v=1"></script>
+<script src="assets/signaux/01-sg-tete.js?v=20261210"></script>
+<script src="assets/signaux/02-sg-communes.js?v=20261210"></script>
+<script src="assets/signaux/03-sg-persistance.js?v=20261210"></script>
+<script src="assets/signaux/04-sg-labels.js?v=20261210"></script>
+<script src="assets/signaux/05-sg-sync.js?v=20261210"></script>
+<script src="assets/signaux/06-sg-fraicheur.js?v=20261210"></script>
+<script src="assets/signaux/07-sg-detection.js?v=20261210"></script>
+<script src="assets/signaux/08-sg-ajout.js?v=20271214"></script>
+<script src="assets/signaux/09-sg-qualification.js?v=20271212"></script>
+<script src="assets/signaux/10-sg-demo.js?v=20261210"></script>
+<script src="assets/signaux/11-sg-carte-svg.js?v=20261210"></script>
+<script src="assets/signaux/12-sg-fond-osm.js?v=20261210"></script>
+<script src="assets/signaux/13-sg-epci.js?v=20261210"></script>
+<script src="assets/signaux/14-sg-plein-ecran.js?v=20261210"></script>
+<script src="assets/signaux/15-sg-liste.js?v=20271213c"></script>
+<script src="assets/signaux/16-sg-capture.js?v=20271214b"></script>
+<script src="assets/signaux/17-sg-employeur-qr.js?v=20271213b"></script>
+<script src="assets/signaux/18-sg-operateur.js?v=20261210"></script>
+<script src="assets/signaux/19-sg-candidater.js?v=20261210"></script>
+<script src="assets/signaux/20-sg-citoyen.js?v=20271213"></script>
+<script src="assets/signaux/21-sg-qr-citoyen.js?v=20271212"></script>
+<script src="assets/signaux/22-sg-rendu.js?v=20261210"></script>
+<script src="../assets/be-rec.js?v=2"></script>
+<script src="../Be2-diagnostic/rome-data.js?v=20261210"></script>
+<script src="../Be2-diagnostic/assets/app/02-decodage.js?v=20261210"></script>
+<script src="../Be2-diagnostic/assets/app/03-savoir-etre.js?v=20261210"></script>
+<script src="../Be2-diagnostic/assets/app/04-analyseur.js?v=20261210"></script>
+<script src="../Be2-diagnostic/assets/app/08-certifs.js?v=20261210"></script>
+<script src="../Be2-diagnostic/assets/app/21-modale-poste.js?v=20270101"></script>
+<script src="assets/poste-desc.js?v=43"></script>
+<script src="../Be2-diagnostic/certifs-data.js?v=20261219"></script>
+<script src="../Be2-diagnostic/assets/app/28-exposition-ia.js?v=20261213"></script>
+<script src="assets/reconversion-candidat.js?v=39"></script>
+<script src="assets/tdb-chaine.js?v=2"></script>
+<script src="../assets/autosave.js"></script>
+<script>/* Sauvegarde automatique Be#flair : toutes les 5 minutes et à la fermeture, fichier donnees/be2-<appareil>.json */
+AUTOSAVE.init({ app: "be2", minutes: 5, prefixes: ["be2-"] });</script>
+</body>
+</html>
