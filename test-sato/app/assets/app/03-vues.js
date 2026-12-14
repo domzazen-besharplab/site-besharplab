@@ -197,7 +197,7 @@ function crmCartoInit(){
   try{
    map=L.map(el,{scrollWheelZoom:false}).setView([46.34,3.32],9);
    S.crm._carto=map;
-   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a>"}).addTo(map);
+   L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}"+(window.devicePixelRatio>1?"@2x":"")+".png",{maxZoom:20,subdomains:"abcd",attribution:"&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> · &copy; <a href=\"https://carto.com/attributions\" target=\"_blank\" rel=\"noopener\">CARTO</a>"}).addTo(map);
   }catch(e){return;}
  }
  try{
