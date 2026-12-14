@@ -73,9 +73,9 @@
   var el = document.getElementById("carte-territoire");
   if (!el || !window.L) return;
   var map = L.map(el, { scrollWheelZoom: false }).fitBounds([[45.95, 2.35], [46.88, 4.15]]);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}" + (window.devicePixelRatio > 1 ? "@2x" : "") + ".png", {
-    maxZoom: 20, subdomains: "abcd",
-    attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> &middot; &copy; <a href=\"https://carto.com/attributions\" target=\"_blank\" rel=\"noopener\">CARTO</a>"
+  L.tileLayer("https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", {
+    maxZoom: 20,
+    attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> &middot; Rendu par <a href=\"https://openstreetmap.fr/\" target=\"_blank\" rel=\"noopener\">OSM France</a>"
   }).addTo(map);
   var points = [
     [46.56, 3.33, "Moulins"], [46.34, 2.60, "Montluçon"], [46.13, 3.42, "Vichy"],

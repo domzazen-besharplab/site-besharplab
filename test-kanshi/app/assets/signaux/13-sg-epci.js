@@ -110,10 +110,9 @@ function sgCarteOSM(liste, cibleId, compact) {
     try { mp.remove(); } catch (e) {} _sgLeaflets[cibleId] = null;
     sgCarteSVG(liste, cibleId, compact);
   }
-  var tuiles = window.L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}"+(window.devicePixelRatio>1?"@2x":"")+".png", {
-    subdomains: "abcd",
+  var tuiles = window.L.tileLayer("https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", {
     maxZoom: 20,
-    attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> &middot; &copy; <a href=\"https://carto.com/attributions\" target=\"_blank\" rel=\"noopener\">CARTO</a>"
+    attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> &middot; Rendu par <a href=\"https://openstreetmap.fr/\" target=\"_blank\" rel=\"noopener\">OSM France</a>"
   }).addTo(mp);
   tuiles.on("tileload", function () { tuilesOK++; });
   tuiles.on("tileerror", function () {

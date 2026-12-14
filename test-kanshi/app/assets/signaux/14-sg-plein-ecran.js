@@ -73,10 +73,9 @@ function sgPleinEcranOuvrir(cibleId) {
     if (_sgVueOSM[cibleId]) mps.setView([_sgVueOSM[cibleId].lat, _sgVueOSM[cibleId].lon], _sgVueOSM[cibleId].z);
     else mps.fitBounds([[45.95, 2.35], [46.88, 4.15]]);
     mps.on("moveend", function () { try { _sgVueOSM[cibleId] = { lat: mps.getCenter().lat, lon: mps.getCenter().lng, z: mps.getZoom() }; } catch (e) {} });
-    window.L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}"+(window.devicePixelRatio>1?"@2x":"")+".png", {
-    subdomains: "abcd",
+    window.L.tileLayer("https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", {
       maxZoom: 20,
-      attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> &middot; &copy; <a href=\"https://carto.com/attributions\" target=\"_blank\" rel=\"noopener\">CARTO</a>"
+      attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> &middot; Rendu par <a href=\"https://openstreetmap.fr/\" target=\"_blank\" rel=\"noopener\">OSM France</a>"
     }).addTo(mps);
     sgGroupesFrais(sgCharger()).forEach(function (g) {
       var rayon = 6 + Math.min(9, Math.round(Math.log2(g.signaux.length + 1) * 3));
