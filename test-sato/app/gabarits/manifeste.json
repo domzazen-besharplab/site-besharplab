@@ -1,0 +1,16 @@
+{
+  "manifeste": "sources externes embarquées ou servies à Be#3 — traçabilité VS/CSRD",
+  "version": 1,
+  "sources": [
+    {
+      "id": "data-inclusion-referentiel",
+      "nom": "Référentiel de l'offre d'insertion sociale et professionnelle (data·inclusion, GIP Inclusion)",
+      "id_ressource": "4fc64287-e869-4550-8fb9-b1e0b7809ffa",
+      "url_stable": "https://www.data.gouv.fr/api/1/datasets/r/4fc64287-e869-4550-8fb9-b1e0b7809ffa",
+      "mode_integration": "téléchargé une fois par le serveur Be-apps (server.py), mis en cache dans donnees/referentiel-inclusion.json, servi via /api/inclusion-referentiel avec filtre siret",
+      "cle_reconciliation": "siret",
+      "premier_telechargement": "à la première interrogation depuis Be#3 (bouton « Vérifier inclusion »)",
+      "note": "l'identifiant interne data·inclusion n'est pas stable d'un millésime à l'autre : seule la clé SIRET est fiable"
+    }
+  ]
+}

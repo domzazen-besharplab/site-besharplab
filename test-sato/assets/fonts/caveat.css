@@ -1,0 +1,9 @@
+/* Caveat 600 — police locale (hors ligne), installée par
+   Installer-police-Caveat.command. Ne pas éditer à la main. */
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('caveat-600.woff2') format('woff2');
+}
