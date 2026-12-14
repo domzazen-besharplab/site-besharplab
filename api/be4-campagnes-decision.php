@@ -1,5 +1,5 @@
 <?php
-/* Miroir Be#flair — décision employeur (protocole /api/be4-campagnes/decision). */
+/* Miroir Kanshi — décision employeur (protocole /api/be4-campagnes/decision). */
 $f = __DIR__ . '/be4-campagnes.json';
 function lire() { global $f; if (is_file($f)) { $d = json_decode(file_get_contents($f), true); if (is_array($d)) return $d; } return []; }
 function sauve($items) { global $f; file_put_contents($f, json_encode($items), LOCK_EX); }

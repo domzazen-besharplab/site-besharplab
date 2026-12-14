@@ -4,7 +4,7 @@ Site vitrine et teasers **Be#lab** — besharplab.fr.
 
 ## Contenu
 - `index.html` : vitrine Be#lab (www.besharplab.fr)
-- `flair/`, `read/`, `reuse/`, `conseil/` : teasers des applications (sous-domaines)
+- `kanshi/`, `kotoba/`, `sato/`, `conseil/` : teasers des applications (sous-domaines)
 - `demo/` : placeholder de la future démo en ligne
 - `.cpanel.yml` : script de déploiement cPanel (O2switch)
 

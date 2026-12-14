@@ -1,5 +1,5 @@
 <?php
-/* Miroir Be#flair — validation humaine d'une lettre (protocole /api/be4-campagnes/valider). */
+/* Miroir Kanshi — validation humaine d'une lettre (protocole /api/be4-campagnes/valider). */
 $f = __DIR__ . '/be4-campagnes.json';
 function lire() { global $f; if (is_file($f)) { $d = json_decode(file_get_contents($f), true); if (is_array($d)) return $d; } return []; }
 function sauve($items) { global $f; file_put_contents($f, json_encode($items), LOCK_EX); }

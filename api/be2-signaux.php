@@ -1,6 +1,6 @@
 <?php
 /* ================================================================
-   Miroir de test Be#flair — relais des signaux (carte vivante commune)
+   Miroir de test Kanshi — relais des signaux (carte vivante commune)
    Reproduit le protocole /api/be2-signaux du serveur Be#apps (handler.py) :
    GET ?empreinte=1 -> empreinte légère ; GET -> {signaux, labels} ;
    POST -> fusion par identifiant, la version la plus récente l'emporte.

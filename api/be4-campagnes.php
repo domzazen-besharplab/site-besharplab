@@ -1,5 +1,5 @@
 <?php
-/* Miroir Be#flair — dépôt des campagnes de candidature (protocole /api/be4-campagnes).
+/* Miroir Kanshi — dépôt des campagnes de candidature (protocole /api/be4-campagnes).
    La machine propose, un référent (humain) valide chaque lettre avant envoi. */
 $f = __DIR__ . '/be4-campagnes.json';
 function lire() { global $f; if (is_file($f)) { $d = json_decode(file_get_contents($f), true); if (is_array($d)) return $d; } return []; }
