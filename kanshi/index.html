@@ -21,9 +21,15 @@
   .btn { display:inline-block; padding:14px 20px; border:1px solid var(--accent); border-radius:999px; background:var(--accent); color:#fff; font-size:1rem; font-weight:700; text-decoration:none; margin-top:16px; }
   .btn.ghost { background:var(--panel); color:var(--accent); }
   footer.bottom { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:0.82rem; }
-  .feature { display:flex; gap:14px; align-items:flex-start; }
-  .feature + .feature { margin-top:14px; }
-  .feature svg { flex:none; width:22px; height:22px; margin-top:3px; stroke:var(--accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+  .grille { display:grid; gap:14px; margin-top:16px; }
+  @media (min-width:640px) { .grille { grid-template-columns:1fr 1fr; } }
+  .tuile { border-radius:16px; padding:22px; }
+  .tuile h2 { font-size:1.15rem; letter-spacing:-0.01em; line-height:1.3; }
+  .tuile p { margin-top:10px; font-size:0.95rem; }
+  .tuile.rouge { background:var(--accent); border:1px solid var(--accent); color:#fff; }
+  .tuile.blanche { background:var(--panel); border:1px solid var(--border); }
+  .carte-bassin { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px; margin-top:14px; }
+  .carte-bassin svg { display:block; width:100%; height:auto; background:#f8fafc; border:1px solid var(--border); border-radius:12px; }
 </style>
 </head>
 <body>
@@ -34,10 +40,36 @@
   <h1>Les recrutements existent avant d'être publiés. Kanshi les rend visibles.</h1>
   <p class="muted">Une affiche dans une vitrine, un camion marqué « on recrute », un panneau de chantier : ces signaux ne passent jamais par les sites d'offres. Les habitants les photographient, la carte du territoire s'illumine.</p>
 
-  <div class="carte">
-    <div class="feature"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.1-7-11a7 7 0 0 1 14 0c0 5.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><p><b>La carte vivante</b> — chaque signal est daté et périmé d'office : la carte ne raconte jamais de vieilles affiches.</p></div>
-    <div class="feature"><svg viewBox="0 0 24 24"><path d="M5 17h14M4 17l1.5-5h9L16.5 6H19"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M4 6h8"/></svg><p><b>Signaler en un geste</b> — en voiture ou à pied, un tap suffit. Le citoyen signale, le référent emploi qualifie : <b>une vraie personne valide avant publication</b>.</p></div>
-    <div class="feature"><svg viewBox="0 0 24 24"><path d="M12 12l-3 6M12 12l3-6M6 9l3 3M18 15l-3-3"/><circle cx="5" cy="7" r="2.2"/><circle cx="19" cy="17" r="2.2"/></svg><p><b>Du signal à l'embauche</b> — les candidatures sont préparées, relues et envoyées par le référent emploi, jamais par une machine seule.</p></div>
+  <div class="grille">
+    <div class="tuile rouge">
+      <h2>La carte vivante du marché caché</h2>
+      <p>Une affiche dans une vitrine, un camion marqué « on recrute », un panneau de chantier : ces signaux ne passent jamais par les sites d'offres. Les habitants les photographient, la carte du territoire s'illumine. Chaque signal est daté et périmé d'office : la carte ne raconte jamais de vieilles affiches.</p>
+    </div>
+    <div class="tuile blanche">
+      <h2>Vous voyez un recrutement ?</h2>
+      <p>Signalez-le en un geste : le citoyen capture, le référent emploi qualifie, et une vraie personne valide avant publication. Les candidatures sont préparées, relues et envoyées par le référent emploi, jamais par une machine seule.</p>
+    </div>
+  </div>
+
+  <div class="carte-bassin">
+    <svg viewBox="0 0 432 332" role="img" aria-label="Carte du bassin d'emploi de l'Allier, de Montluçon à Vichy et Moulins">
+      <polygon points="29.7,208.6 41.4,161 95.4,127 177.5,93 236.1,52.2 287.8,31.8 348.7,93 412.1,150.8 395.7,201.8 353.4,256.2 294.8,293.6 236.1,310.6 165.8,314 100.1,303.8 43.8,269.8" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1.5" stroke-linejoin="round"/>
+      <text x="239" y="99" font-size="10" fill="#94a3b8" text-anchor="end">Moulins</text>
+      <text x="67" y="175" font-size="10" fill="#94a3b8" text-anchor="end">Montluçon</text>
+      <text x="262" y="248" font-size="10" fill="#94a3b8" text-anchor="end">Vichy</text>
+      <g>
+        <circle cx="243.4" cy="111.7" r="8" fill="#d61c20" opacity="0.15"/><circle cx="243.4" cy="111.7" r="4.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="251.7" cy="147.4" r="8" fill="#d61c20" opacity="0.15"/><circle cx="251.7" cy="147.4" r="4.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="265.7" cy="260.6" r="8" fill="#d61c20" opacity="0.15"/><circle cx="265.7" cy="260.6" r="4.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="274" cy="258.4" r="6" fill="#d61c20" opacity="0.15"/><circle cx="274" cy="258.4" r="3.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="71.4" cy="187.2" r="8" fill="#d61c20" opacity="0.15"/><circle cx="71.4" cy="187.2" r="4.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="80.6" cy="202.8" r="6" fill="#d61c20" opacity="0.15"/><circle cx="80.6" cy="202.8" r="3.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="239.6" cy="199.4" r="6" fill="#d61c20" opacity="0.15"/><circle cx="239.6" cy="199.4" r="3.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="212.4" cy="267.7" r="6" fill="#d61c20" opacity="0.15"/><circle cx="212.4" cy="267.7" r="3.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="289.6" cy="212.3" r="6" fill="#d61c20" opacity="0.15"/><circle cx="289.6" cy="212.3" r="3.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
+      </g>
+    </svg>
+    <p class="muted" style="font-size:0.85rem;margin-top:10px">Le bassin de test : tout l'Allier (03), de Montluçon à Vichy et Moulins. Les points rouges marquent les signaux frais capturés — chaque signal est daté et périmé d'office.</p>
   </div>
 
   <p class="muted">100 % local : les données restent sur le territoire. Test sur le bassin d'emploi en cours.</p>
