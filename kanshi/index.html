@@ -6,6 +6,7 @@
 <title>Kanshi — Voyez les recrutements avant qu'ils ne s'écrivent</title>
 <meta name="description" content="Kanshi : la carte vivante du marché caché. Les affiches « on recrute » capturées par les habitants du territoire, datées et périmées d'office. Testable hors ligne.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d61c20'/%3E%3Ctext x='16' y='22' font-size='17' font-weight='800' font-family='system-ui' fill='white' text-anchor='middle'%3EB%23%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
 <style>
   :root { --accent:#d61c20; --ink:#1c1917; --muted:#57534e; --panel:#ffffff; --fond:#f5f5f4; --border:#d6d3d1; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -52,23 +53,7 @@
   </div>
 
   <div class="carte-bassin">
-    <svg viewBox="0 0 432 332" role="img" aria-label="Carte du bassin d'emploi de l'Allier, de Montluçon à Vichy et Moulins">
-      <polygon points="29.7,208.6 41.4,161 95.4,127 177.5,93 236.1,52.2 287.8,31.8 348.7,93 412.1,150.8 395.7,201.8 353.4,256.2 294.8,293.6 236.1,310.6 165.8,314 100.1,303.8 43.8,269.8" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1.5" stroke-linejoin="round"/>
-      <text x="239" y="99" font-size="10" fill="#94a3b8" text-anchor="end">Moulins</text>
-      <text x="67" y="175" font-size="10" fill="#94a3b8" text-anchor="end">Montluçon</text>
-      <text x="262" y="248" font-size="10" fill="#94a3b8" text-anchor="end">Vichy</text>
-      <g>
-        <circle cx="243.4" cy="111.7" r="8" fill="#d61c20" opacity="0.15"/><circle cx="243.4" cy="111.7" r="4.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="251.7" cy="147.4" r="8" fill="#d61c20" opacity="0.15"/><circle cx="251.7" cy="147.4" r="4.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="265.7" cy="260.6" r="8" fill="#d61c20" opacity="0.15"/><circle cx="265.7" cy="260.6" r="4.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="274" cy="258.4" r="6" fill="#d61c20" opacity="0.15"/><circle cx="274" cy="258.4" r="3.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="71.4" cy="187.2" r="8" fill="#d61c20" opacity="0.15"/><circle cx="71.4" cy="187.2" r="4.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="80.6" cy="202.8" r="6" fill="#d61c20" opacity="0.15"/><circle cx="80.6" cy="202.8" r="3.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="239.6" cy="199.4" r="6" fill="#d61c20" opacity="0.15"/><circle cx="239.6" cy="199.4" r="3.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="212.4" cy="267.7" r="6" fill="#d61c20" opacity="0.15"/><circle cx="212.4" cy="267.7" r="3.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
-        <circle cx="289.6" cy="212.3" r="6" fill="#d61c20" opacity="0.15"/><circle cx="289.6" cy="212.3" r="3.5" fill="#d61c20" stroke="#fff" stroke-width="1.5"/>
-      </g>
-    </svg>
+    <div id="carte-territoire" style="height:420px;border:1px solid var(--border);border-radius:12px;z-index:0"></div>
     <p class="muted" style="font-size:0.85rem;margin-top:10px">Le bassin de test : tout l'Allier (03), de Montluçon à Vichy et Moulins. Les points rouges marquent les signaux frais capturés — chaque signal est daté et périmé d'office.</p>
   </div>
 
@@ -82,5 +67,26 @@
     Site hébergé en France (O2switch).
   </footer>
 </div>
+<script src="assets/vendor/leaflet.js"></script>
+<script>
+(function () {
+  var el = document.getElementById("carte-territoire");
+  if (!el || !window.L) return;
+  var map = L.map(el, { scrollWheelZoom: false }).fitBounds([[45.95, 2.35], [46.88, 4.15]]);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}" + (window.devicePixelRatio > 1 ? "@2x" : "") + ".png", {
+    maxZoom: 20, subdomains: "abcd",
+    attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> &middot; &copy; <a href=\"https://carto.com/attributions\" target=\"_blank\" rel=\"noopener\">CARTO</a>"
+  }).addTo(map);
+  var points = [
+    [46.56, 3.33, "Moulins"], [46.34, 2.60, "Montluçon"], [46.13, 3.42, "Vichy"],
+    [46.34, 3.45], [46.23, 3.62], [46.60, 3.52], [46.90, 3.70], [46.42, 2.95],
+    [46.20, 2.85], [46.78, 3.47], [46.32, 4.05]
+  ];
+  points.forEach(function (p) {
+    L.circleMarker([p[0], p[1]], { radius: 7, color: "#d61c20", weight: 1.5, fillColor: "#d61c20", fillOpacity: 0.18 }).addTo(map);
+    L.circleMarker([p[0], p[1]], { radius: 3.5, color: "#fff", weight: 1.5, fillColor: "#d61c20", fillOpacity: 1 }).addTo(map);
+  });
+})();
+</script>
 </body>
 </html>
