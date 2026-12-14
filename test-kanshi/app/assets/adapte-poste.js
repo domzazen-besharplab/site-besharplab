@@ -1,4 +1,4 @@
-/* ===== adapte-poste.js — « J'adapte mon poste » (Be#flair) =====
+/* ===== adapte-poste.js — « J'adapte mon poste » (Kanshi) =====
    Module pour le salarié qui veut rester dans son entreprise et évoluer :
    son poste évolue ou disparaît, ou son responsable cherche un profil
    sans le trouver. Le module suggère la fiche ROME (autocomplétion sur
@@ -275,7 +275,7 @@
     var p = propositions();
     var h = [];
     h.push("<h3 style='margin:0 0 2px'>Feuille de propositions — j'adapte mon poste</h3>");
-    h.push("<p style='font-size:.75rem;color:#57534e;margin:0 0 10px'>Be#flair · document de travail pour l'entretien avec le responsable · montants indicatifs 2026 à vérifier (OPCO, France Travail, Mon Compte Formation)</p>");
+    h.push("<p style='font-size:.75rem;color:#57534e;margin:0 0 10px'>Kanshi · document de travail pour l'entretien avec le responsable · montants indicatifs 2026 à vérifier (OPCO, France Travail, Mon Compte Formation)</p>");
     h.push("<table style='width:100%;font-size:.8rem;border-collapse:collapse'>");
     h.push("<tr><td style='padding:2px 6px 2px 0;color:#78716c;width:30%'>Moi</td><td style='padding:2px 0'><b>" + esc(etat.metierActuel || "—") + "</b>" + (ROMEDispo && etat.ficheActuel != null ? " (ROME " + esc(String(CODES[etat.ficheActuel])) + ")" : "") + (etat.anciennte ? " · ancienneté : " + esc(etat.anciennte) : "") + "</td></tr>");
     h.push("<tr><td style='padding:2px 6px 2px 0;color:#78716c'>Domaine d'activité</td><td style='padding:2px 0'>" + esc(libDomaine()) + (etat.domaine && etat.situation === "evolution" ? " — domaine en mutation : l'évolution du métier s'apprécie d'abord à cette échelle (IA, automatisation, normes, relation client)" : "") + "</td></tr>");
@@ -317,7 +317,7 @@
         return "<li><b>" + esc(s.lib) + "</b> : " + s.aide + "</li>";
       }).join("") + "</ul>");
     }
-    h.push("<p style='font-size:.7rem;color:#a8a29e;margin-top:8px'>Chaque proposition est engagée à l'essai : valider une étape avant d'engager la suivante. Document généré par Be#flair, à relire par le référent emploi avant remise.</p>");
+    h.push("<p style='font-size:.7rem;color:#a8a29e;margin-top:8px'>Chaque proposition est engagée à l'essai : valider une étape avant d'engager la suivante. Document généré par Kanshi, à relire par le référent emploi avant remise.</p>");
     return h.join("");
   }
 
@@ -390,7 +390,7 @@
     h.push("<div style='display:flex;gap:10px;margin-top:12px;flex-wrap:wrap'>",
       "<button class='btn' onclick=\"window.be2AdapteGenerer()\">Générer mes propositions →</button>",
       "<button class='btn' style='background:var(--panel,#fff);color:var(--muted,#57534e);border-color:var(--border,#d6d3d1)' onclick=\"window.be2AdapteEffacer()\" title='Efface tous les champs, compétences et notes de ce module (aucun envoi)'>Tout effacer</button>",
-      "<span class='muted' style='font-size:.75rem'>Tout reste sur votre appareil, comme le reste de Be#flair.</span></div>");
+      "<span class='muted' style='font-size:.75rem'>Tout reste sur votre appareil, comme le reste de Kanshi.</span></div>");
     h.push("</div>");
     h.push("<div id='apFeuille'></div>");
     zone.innerHTML = h.join("");

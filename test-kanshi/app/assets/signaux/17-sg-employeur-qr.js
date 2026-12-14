@@ -6,7 +6,7 @@ function sgRendreEmployeurQR() {
      (1923 metiers de rome-data.js). ATTENTION : signaux.js se charge AVANT
      rome-data.js / 02-decodage.js, la liste est donc construite paresseusement,
      au premier usage du champ, quand TITLES/CODES existent. Completee par les
-     metiers de reference et les motifs de detection Be#flair. */
+     metiers de reference et les motifs de detection Kanshi. */
   var uniquesQR = null;
   function qrListeMetiers() {
     if (uniquesQR) return uniquesQR;

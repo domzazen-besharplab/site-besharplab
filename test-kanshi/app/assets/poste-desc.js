@@ -1,5 +1,5 @@
 /* ===== Décrire le poste à pourvoir — éléments natifs dans la page =====
-   Les étapes du vivier (Be#5) reprises directement dans Be#flair, sans iframe :
+   Les étapes du vivier (Be#5) reprises directement dans Kanshi, sans iframe :
    1 · Décrire le poste à pourvoir (analyse ROME + métiers de référence suggérés)
    2 · Conditions de travail du poste (facultatif)
    Savoir-faire clés directement sous le bouton Analyser (5 proposées par l'IA)
@@ -413,7 +413,7 @@
     pdPotentielMaj(); /* indicateur candidats + tension : recalcule a chaque changement */
   }
 
-  /* Style local des pastilles (aucune collision avec les styles Be#flair) */
+  /* Style local des pastilles (aucune collision avec les styles Kanshi) */
   var st = document.createElement("style");
   st.textContent = ".pd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}" +
     ".pd-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;border:1px solid #d6d3d1;background:#f5f5f4;color:#1c1917;font-size:0.74rem;cursor:pointer;user-select:none}" +
@@ -421,7 +421,7 @@
     ".pd-chip:hover{border-color:#d61c20;color:#d61c20}" +
     ".pd-chip.on:hover{color:#fff}" +
     /* Modale « Poste vacant vs profil adapté » (moteur 21-modale-poste.js,
-       habillée ici car la feuille du vivier n'est pas chargée dans Be#flair) */
+       habillée ici car la feuille du vivier n'est pas chargée dans Kanshi) */
     ".modal-fond{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}" +
     ".modal{background:#fff;color:#1c1917;border-radius:14px;width:100%;max-width:900px;max-height:92vh;overflow:auto;padding:16px 18px}" +
     ".modal .tete{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}" +
@@ -458,7 +458,7 @@
         if (t2.indexOf(vn) === 0 && vn.length >= 4) { j = i2; break; }
       }
     }
-    if (j < 0) { /* repli : detection par motifs Be#flair puis recherche du code ROME dans CODES */
+    if (j < 0) { /* repli : detection par motifs Kanshi puis recherche du code ROME dans CODES */
       var d = (typeof sgDetecterMetier === "function") ? sgDetecterMetier(v) : null;
       var rc = d && d.rome ? String(d.rome).split(",")[0].trim().toUpperCase() : "";
       if (rc) {

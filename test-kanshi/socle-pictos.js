@@ -64,7 +64,7 @@
     book:    SVG("%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/%3E"),
     external:SVG("%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14L21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E"),
     plus:    SVG("%3Cpath d='M5 12h14M12 5v14'/%3E"),
-    /* --- Ajouts déc. 2026 (signalement Be#flair) : voiture et piéton --- */
+    /* --- Ajouts déc. 2026 (signalement Kanshi) : voiture et piéton --- */
     car:     SVG("%3Cpath d='M3 16v-5l2-4h14l2 4v5h-3'/%3E%3Ccircle cx='7' cy='16' r='2'/%3E%3Cpath d='M9 16h6'/%3E%3Ccircle cx='17' cy='16' r='2'/%3E%3Cpath d='M3 11h18'/%3E"),
     walk:    SVG("%3Ccircle cx='13' cy='4' r='1.8'/%3E%3Cpath d='M13 6l-.8 5.2M12.2 11.2l-2.2 5M12.2 11.2l2.8 4.6M12.4 8.4l-2.9 2M12.4 8.4l3 2.6'/%3E")
   };
@@ -107,7 +107,7 @@
     "\uD83D\uDCD6": "book", "\uD83D\uDCDA": "book",
     "\u2B95": "external",
     "\u2795": "plus",
-    /* --- Ajouts déc. 2026 (signalement Be#flair) --- */
+    /* --- Ajouts déc. 2026 (signalement Kanshi) --- */
     "\uD83D\uDE97": "car",
     "\uD83D\uDEB6": "walk"
   };

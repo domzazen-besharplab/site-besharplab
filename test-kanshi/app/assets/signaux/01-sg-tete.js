@@ -1,4 +1,4 @@
-/* ================== Be#flair — le marché caché rendu visible ==================
+/* ================== Kanshi — le marché caché rendu visible ==================
    « Voyez les recrutements avant qu'ils ne s'écrivent : signaux publics,
    affiches de vitrine, marché caché rendu visible sur une carte vivante. »
 

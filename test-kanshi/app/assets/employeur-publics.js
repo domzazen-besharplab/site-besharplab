@@ -1,4 +1,4 @@
-/* ===== employeur-publics.js — « Élargir mes candidatures » (Be#flair) =====
+/* ===== employeur-publics.js — « Élargir mes candidatures » (Kanshi) =====
    Module employeur : suggérer, selon des critères objectifs, de faire appel
    à d'autres publics — salariés en insertion, jeunes, travailleurs
    handicapés, seniors, étrangers. Pour chaque public : arguments
@@ -101,7 +101,7 @@
   function ficheHTML() {
     var selection = PUBLICS.filter(function (p) { return choisis[p.id]; });
     var h = ["<h3 style='margin:0 0 2px'>Fiche — élargir mes candidatures</h3>",
-      "<p style='font-size:.75rem;color:#57534e;margin:0 0 10px'>Be#flair · publics retenus : " + (selection.length ? selection.length : "aucun") + " · montants indicatifs 2026 à vérifier (France Travail, OPCO, AGEFIPH, OFII)</p>"];
+      "<p style='font-size:.75rem;color:#57534e;margin:0 0 10px'>Kanshi · publics retenus : " + (selection.length ? selection.length : "aucun") + " · montants indicatifs 2026 à vérifier (France Travail, OPCO, AGEFIPH, OFII)</p>"];
     selection.forEach(function (p) {
       h.push("<h4 style='font-size:.85rem;margin:10px 0 4px'>" + p.logo + " " + p.nom + "</h4>");
       h.push("<p style='font-size:.76rem;margin:0 0 4px'><b>Pourquoi (critères objectifs) :</b></p><ul style='font-size:.75rem;margin:2px 0 4px 16px;padding:0'>" +
@@ -112,7 +112,7 @@
         p.aides.map(function (a) { return "<tr><td style='padding:2px 6px 2px 0'>" + a.lib + "</td><td style='padding:2px 6px'><b>" + a.four + "</b></td><td style='padding:2px 0;color:#a8a29e'>" + a.src + "</td></tr>"; }).join("") + "</table>");
     });
     if (!selection.length) h.push("<p style='font-size:.8rem'>Cochez au moins un public dans l'onglet employeur pour construire la fiche.</p>");
-    h.push("<p style='font-size:.7rem;color:#a8a29e;margin-top:10px'>Document généré par Be#flair — chaque décision d'embauche reste fondée sur les compétences ; les critères ci-dessus éclairent le choix, ils ne s'y substituent pas. À relire par le référent emploi avant diffusion.</p>");
+    h.push("<p style='font-size:.7rem;color:#a8a29e;margin-top:10px'>Document généré par Kanshi — chaque décision d'embauche reste fondée sur les compétences ; les critères ci-dessus éclairent le choix, ils ne s'y substituent pas. À relire par le référent emploi avant diffusion.</p>");
     return h.join("");
   }
 

@@ -1,4 +1,4 @@
-/* ===== atelier-style.js — atelier de style en direct pour Be#flair =====
+/* ===== atelier-style.js — atelier de style en direct pour Kanshi =====
    Panneau flottant : réglage en direct de la typographie, des interlignes,
    des espacements et des couleurs. Les réglages sont appliqués
    immédiatement, sauvegardés dans localStorage (par appareil) et
