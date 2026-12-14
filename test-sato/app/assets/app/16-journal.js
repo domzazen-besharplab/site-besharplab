@@ -96,7 +96,7 @@ function piloteExport(){
   "ul{margin:6px 0;padding-left:20px}li{margin:2px 0}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #e7e5e4;padding:4px 8px;text-align:left}"+
   "footer{margin-top:28px;font-size:10px;color:#a8a29e;border-top:1px solid #e7e5e4;padding-top:8px}"+
   "</style></head><body>"+
-  "<h1>Rapport de pilote — outil Be#reuse (territoire)</h1>"+
+  "<h1>Rapport de pilote — outil Sato (territoire)</h1>"+
   "<p class='meta' style='font-size:12px;color:#78716c'>Généré le "+new Date().toLocaleDateString("fr-FR")+" — période couverte par le journal : 6 mois glissants. Les chiffres proviennent de l'outil ; chaque cas d'usage a été relu et validé par l'équipe avant restitution.</p>"+
   "<h4>Usage de l'outil</h4><ul>"+
   li("Gestes journalisés",j.length)+
@@ -114,7 +114,7 @@ function piloteExport(){
   "<h4>Blocages et demandes de la structure</h4><ul>"+
   (j.filter(e=>e.action==="blocage/demande").slice(-10).map(e=>"<li>"+esc(e.date)+" : "+esc(e.cible)+"</li>").join("")||"<li>Aucun blocage noté pendant la période.</li>")+
   "</ul>"+
-  "<footer>Be#reuse — rapport de pilote. Chiffres issus du journal d'usage local ; aucune donnée nominative de tierce personne ne figure dans ce document sans validation humaine. La confrontation terrain reste la règle.</footer>"+
+  "<footer>Sato — rapport de pilote. Chiffres issus du journal d'usage local ; aucune donnée nominative de tierce personne ne figure dans ce document sans validation humaine. La confrontation terrain reste la règle.</footer>"+
   "</body></html>";
  if(typeof jrn==="function")jrn("export","rapport de pilote");
  const w=window.open("","_blank");

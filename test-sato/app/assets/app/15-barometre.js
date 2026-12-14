@@ -1,4 +1,4 @@
-/* ===== P48 (déc. 2026) : Baromètre territorial (Be#reuse) — v1 =====
+/* ===== P48 (déc. 2026) : Baromètre territorial (Sato) — v1 =====
    Publication trimestrielle gratuite des tensions agrégées du bassin :
    prescription, argument de reconduction EPCI, base des clubs de filière (VSNE).
 
@@ -11,10 +11,10 @@
       diagnostics RH-IA la composent (même seuil d'anonymat).
    3. Vue lecteur sans accès aux données sources : rendu HTML statique,
       exportable (CSV BOM UTF-8) et imprimable.
-   Sources v1 (100 % Be#reuse, lecture seule) : fiches CRM (05), missions
+   Sources v1 (100 % Sato, lecture seule) : fiches CRM (05), missions
    d'achat (07), preuves AGEC de mises en relation (13), diagnostics
    RH-IA (14). Les signaux Be#2 attendent un point d'architecture
-   (aucune clé localStorage partagée Be#2 ↔ Be#reuse à ce jour).
+   (aucune clé localStorage partagée Be#2 ↔ Sato à ce jour).
    Maître d'ouvrage de la publication : le EPCI (convention de déploiement). */
 
 const BARO_ANON = 3; /* seuil d'anonymat : minimum de fiches par ligne publiée */
@@ -106,7 +106,7 @@ function vBarometre() {
       '<td class="p-2 text-sm">' + iaBadge(l.ia) + "</td></tr>";
   }).join("");
   const corps = (A.nbFiches === 0)
-    ? '<p class="text-sm text-stone-500 dark:text-stone-400">Aucune fiche CRM sur ce trimestre : le baromètre agrège les fiches suivies, les missions d\'achat et les preuves de mise en relation enregistrées dans Be#reuse. Créez des fiches CRM pour alimenter le ' + esc(baroTrimLabel(A.trim)) + ".</p>"
+    ? '<p class="text-sm text-stone-500 dark:text-stone-400">Aucune fiche CRM sur ce trimestre : le baromètre agrège les fiches suivies, les missions d\'achat et les preuves de mise en relation enregistrées dans Sato. Créez des fiches CRM pour alimenter le ' + esc(baroTrimLabel(A.trim)) + ".</p>"
     : '<div class="mt-1 overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] uppercase tracking-wide text-stone-500"><th class="p-2">Filière (section APE)</th><th class="p-2 text-right">Entreprises suivies</th><th class="p-2">Exposition IA moyenne</th></tr></thead><tbody>'
       + lignes
       + (A.autres.n ? '<tr class="border-t border-stone-100 dark:border-stone-700"><td class="p-2 text-sm text-stone-500">Autres filières (&lt; ' + BARO_ANON + " entreprises, confidentialité préservée)</td><td class=\"p-2 text-sm text-right\">" + A.autres.n + '</td><td class="p-2 text-sm"><span class="text-stone-400">confidentiel</span></td></tr>' : "")

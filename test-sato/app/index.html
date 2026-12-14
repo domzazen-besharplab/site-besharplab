@@ -4,15 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="stylesheet" href="../assets/fonts/caveat.css" />
-<title>Be#reuse — Économie circulaire : mise en lien clients-fournisseurs BtoB (fonction achat)</title>
-<meta name="description" content="Be#reuse : plateforme BtoB d'économie circulaire. Identifier localement des fournisseurs pour les achats des entreprises et valoriser la démarche en RSE / CSRD. Confrontation terrain obligatoire." />
+<title>Sato — Économie circulaire : mise en lien clients-fournisseurs BtoB (fonction achat)</title>
+<meta name="description" content="Sato : plateforme BtoB d'économie circulaire. Identifier localement des fournisseurs pour les achats des entreprises et valoriser la démarche en RSE / CSRD. Confrontation terrain obligatoire." />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/svg+xml" href="icon.svg" />
 <link rel="apple-touch-icon" href="icon.svg" />
 <meta name="theme-color" content="#d61c20" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="Be#reuse" />
+<meta name="apple-mobile-web-app-title" content="Sato" />
 <link rel="stylesheet" href="./tailwind.css" />
 <link rel="stylesheet" href="../assets/vendor/leaflet.css?v=1" />
 <style>
@@ -36,12 +36,12 @@
 <script>
 /* Filet de sécurité : si l'app plante au démarrage (données locales corrompues
    ou héritées d'une ancienne version), un bandeau rouge affiche l'erreur
-   et permet de réinitialiser uniquement les données locales de Be#reuse. */
+   et permet de réinitialiser uniquement les données locales de Sato. */
 window.addEventListener("error", function (e) {
   var d = document.getElementById("be3Err") || document.createElement("div");
   d.id = "be3Err";
   d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9999;background:#dc2626;color:#fff;padding:12px 14px;font:13px sans-serif;cursor:pointer";
-  d.textContent = "Erreur Be#reuse : " + (e.message || "?") + (e.filename ? " [fichier : " + e.filename + " ligne " + (e.lineno || "?") + "]" : " [fichier : " + ((e.target && e.target.src) || "inconnu") + "]") + " — touchez ici pour récupérer vos données depuis la sauvegarde du Mac mini (effacement local possible en dernier recours).";
+  d.textContent = "Erreur Sato : " + (e.message || "?") + (e.filename ? " [fichier : " + e.filename + " ligne " + (e.lineno || "?") + "]" : " [fichier : " + ((e.target && e.target.src) || "inconnu") + "]") + " — touchez ici pour récupérer vos données depuis la sauvegarde du Mac mini (effacement local possible en dernier recours).";
   d.onclick = function () {
     /* 2026-12-09 (vague 1 / C1) : la reinitialisation locale ne se declenche plus
        sur un simple clic. On tente d'abord la restauration reseau ; l'effacement
@@ -68,7 +68,7 @@ window.addEventListener("error", function (e) {
       });
       return;
     }
-    if (!confirm("Confirmer l'effacement définitif des données locales de Be#reuse sur cet appareil ? Cette action ne peut pas être annulée.")) return;
+    if (!confirm("Confirmer l'effacement définitif des données locales de Sato sur cet appareil ? Cette action ne peut pas être annulée.")) return;
     Object.keys(localStorage).filter(function (k) { return k.indexOf("be3-") === 0; }).forEach(function (k) { localStorage.removeItem(k); });
     location.replace("/Be3-territoire/?nettoyage=1");
   };
@@ -86,7 +86,7 @@ window.addEventListener("error", function (e) {
 <body class="bg-stone-200 text-stone-900 min-h-screen">
 <header class="sticky top-0 z-20 border-b border-stone-200 bg-white/90 dark:border-stone-700 dark:bg-stone-800/90 backdrop-blur">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
-    <a href="../#b2b" class="btn-home" title="Retour à l'espace Be B2B" aria-label="Retour à Be B2B">⌂</a><a href="#home" class="be3 leading-none select-none" style="font-size:1.9rem">Be<span class="v">#reuse</span>
+    <a href="../#b2b" class="btn-home" title="Retour à l'espace Be B2B" aria-label="Retour à Be B2B">⌂</a><a href="#home" class="be3 leading-none select-none" style="font-size:1.9rem">Sat<span class="v">o</span>
       <div class="text-[10px] uppercase tracking-widest font-normal text-stone-500">Économie circulaire · BtoB</div>
     </a>
     <nav id="nav" class="ml-auto flex flex-wrap items-center gap-1 text-sm"></nav><a href="guide.html" title="Guide d'utilisation (langage simple)" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid #d61c20;border-radius:999px;background:#fff;color:#d61c20;font-weight:800;font-size:.82rem;text-decoration:none">Guide</a>
@@ -96,7 +96,7 @@ window.addEventListener("error", function (e) {
 <footer class="mt-10 border-t border-stone-200 bg-stone-50 dark:border-stone-700 dark:bg-stone-800">
   <div class="mx-auto max-w-6xl px-4 py-5 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
     <p><strong class="text-stone-700 dark:text-stone-200">Conformité.</strong> Outil de travail au niveau des organisations : aucune donnée nominative de salarié n'est collectée. Toute mise en relation entre un client et un fournisseur est validée par un humain, à visage découvert et avec l'accord des deux parties. Les livrables de synthèse sont des hypothèses instruites : confrontation terrain avant toute décision d'achat.</p>
-    <p class="mt-2">Be#reuse · webapp autonome · données des fiches conservées uniquement dans ce navigateur (localStorage), aucun envoi externe sauf appel explicite du Assistant IA. <strong>Version be3-v299</strong> — si cette ligne affiche une autre version, rechargez la page.</p>
+    <p class="mt-2">Sato · webapp autonome · données des fiches conservées uniquement dans ce navigateur (localStorage), aucun envoi externe sauf appel explicite du Assistant IA. <strong>Version be3-v299</strong> — si cette ligne affiche une autre version, rechargez la page.</p>
   </div>
 </footer>
 <script src="../assets/vendor/leaflet.js?v=1"></script>
@@ -123,7 +123,7 @@ window.addEventListener("error", function (e) {
 <script src="assets/app/14-rh-ia.js?v=20261212"></script>
 <script src="assets/app/15-barometre.js?v=20261210"></script>
 <script src="../assets/autosave.js"></script>
-<script>/* Sauvegarde automatique Be#reuse : toutes les 5 minutes et à la fermeture, fichier donnees/be4-<appareil>.json */
+<script>/* Sauvegarde automatique Sato : toutes les 5 minutes et à la fermeture, fichier donnees/be4-<appareil>.json */
 AUTOSAVE.init({ app: "be4", minutes: 5, payload: function () { return syncPayload(); } });
 /* Filet de sécurité (vague 1 / C1) : si les données locales de l'appareil sont
    absentes (jamais créées, ou perdues comme le 9 déc. 2026) et que la sauvegarde
@@ -142,7 +142,7 @@ AUTOSAVE.init({ app: "be4", minutes: 5, payload: function () { return syncPayloa
       if (!d || !Array.isArray(d.crm) || !d.crm.length) return;
       be3Apply(d);
       render();
-      console.info("Be#reuse : " + d.crm.length + " fiche(s) récupérée(s) automatiquement depuis la sauvegarde du Mac mini.");
+      console.info("Sato : " + d.crm.length + " fiche(s) récupérée(s) automatiquement depuis la sauvegarde du Mac mini.");
     }).catch(function () {});
   } catch (e) {}
 })();</script>

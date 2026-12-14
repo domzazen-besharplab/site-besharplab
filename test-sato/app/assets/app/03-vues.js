@@ -131,10 +131,10 @@ function crmTdbExporter(){
  const w=window.open("","_blank");
  if(!w){alert("Impossible d'ouvrir la fenêtre d'export (autorisez les fenêtres surgissantes).");return;}
  if(typeof jrn==="function")jrn("export","rendu au territoire (élus)");
- w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Be#reuse — Rendu au territoire</title>
+ w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Sato — Rendu au territoire</title>
  <style>body{font-family:Georgia,serif;max-width:700px;margin:40px auto;color:#1c1917;line-height:1.5}h1{font-size:22px;margin-bottom:4px}p.date{color:#78716c;margin-top:0}ul.bilan{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}ul.bilan li{border-left:3px solid #1c1917;padding-left:8px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #d6d3d1;padding:6px 8px;font-size:14px;text-align:left}h2{font-size:16px;margin-top:28px}@media print{body{margin:1cm}}</style></head><body>
  <h1>Rendu au territoire — développement économique et économie circulaire</h1>
- <p class="date">Édité le ${new Date().toLocaleDateString("fr-FR")} avec Be#reuse · données locales de l'appareil</p>
+ <p class="date">Édité le ${new Date().toLocaleDateString("fr-FR")} avec Sato · données locales de l'appareil</p>
  <h2>Bilan</h2>
  <ul class="bilan">
   ${li("entreprise(s) suivies dans le CRM",fiches.length)}
@@ -336,7 +336,7 @@ function vHome(){return `
   <div>
     ${badge("Économie circulaire · Sourcing fournisseurs local","border border-stone-300 dark:border-stone-600")}
     <h1 class="mt-3 text-3xl font-bold leading-tight">Mettre en lien les clients et les fournisseurs du territoire sur la fonction achat, au service de l'économie circulaire et de la RSE.</h1>
-    <p class="mt-3 text-justify text-sm leading-relaxed text-stone-600 dark:text-stone-300">Be#reuse surveille les annonces publiques du territoire (BODACC : créations, modifications, procédures collectives, passations de marchés publics) et toute la presse parue sur les entreprises suivies, pour faire remonter chaque signal dès qu'il émerge.
+    <p class="mt-3 text-justify text-sm leading-relaxed text-stone-600 dark:text-stone-300">Sato surveille les annonces publiques du territoire (BODACC : créations, modifications, procédures collectives, passations de marchés publics) et toute la presse parue sur les entreprises suivies, pour faire remonter chaque signal dès qu'il émerge.
     Chaque alerte peut devenir en un geste une fiche d'entreprise : la fiche CRM consolide les sources publiques, l'analyse stratégique et le diagnostic fournisseur (sincérité et engagement responsable), que l'acheteur (EPCI ou privé) instruit pour identifier son fournisseur responsable.
     Un diagnostic fournisseur et un assistant IA pour analyser, rédiger et se faire coacher complètent la chaîne, de la veille à la mise en relation.</p>
   </div>

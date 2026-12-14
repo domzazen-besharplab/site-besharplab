@@ -7,7 +7,7 @@ const store={
   try{localStorage.setItem(LS+k,JSON.stringify(v));}
   catch(err){
    try{localStorage.removeItem(LS+"alDossiers");localStorage.setItem(LS+k,JSON.stringify(v));}
-   catch(e2){STOCK_ERR=k;console.error("Stockage local plein : Be#reuse n'a pas pu enregistrer (« "+k+" »). Allégez les fiches ou documents puis exportez vos données.");}
+   catch(e2){STOCK_ERR=k;console.error("Stockage local plein : Sato n'a pas pu enregistrer (« "+k+" »). Allégez les fiches ou documents puis exportez vos données.");}
   }
  }
 };

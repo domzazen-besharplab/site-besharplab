@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------- NOUVEAUX BESOINS D'ACHAT DÉTECTÉS (ciblage entreprise ou secteur)
 /* Besoins d'achat détectés par la veille : signal informatif vers les fiches CRM.
-   Mission Achat retirée de Be#reuse le 12/12/2026 (décision Dominique) :
+   Mission Achat retirée de Sato le 12/12/2026 (décision Dominique) :
    l'identification et le sourcing du fournisseur responsable relèvent de l'acheteur. */
 const NEED_TERMS=["investit","investissement","extension","agrandit","nouveau site","nouvelle usine","appel d'offres","marché public","chantier","lancement","déménagement","croissance","commande","ouvre une","ouverture d","réemploi","recyclage","valorisation","soumissionnaire","avis d'appel","consultation","externalis","sous-traitance","prestataire","prestation","se dote","s'équipe","s'équipe","équipement","parc machines","outillage","service achats","directeur des achats","recrute un acheteur","recrute une acheteuse","fournisseur","relocalisation","diversification","rachat","cession d'activité","nouveau marché","développe","en croissance","chiffre d'affaires"];
 const BESOIN_SECTEURS=[["fonderie & métallurgie",["fonderie","moulerie","métallurgie","usinage","forge","chaudronnerie","acier","découpe","soudage"]],
@@ -54,4 +54,4 @@ function abosAjouter(){const t=S.aboType||"presse";const nom=read("aboNom").trim
   S.abos.push({id:Date.now(),type:"presse",nom:nom,q:q,geo:read("aboGeo").trim()});}
  abosClear();abosSauver();}
 function abosSup(id){S.abos=(S.abos||[]).filter(function(a){return a.id!==id;});abosSauver();}
-function abosSauver(){fetch("/api/abonnements",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:S.abos||[]})}).then(function(){abosCharge();}).catch(function(){alert("Enregistrement impossible : le serveur Be#reuse répond mal.");});}
+function abosSauver(){fetch("/api/abonnements",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:S.abos||[]})}).then(function(){abosCharge();}).catch(function(){alert("Enregistrement impossible : le serveur Sato répond mal.");});}

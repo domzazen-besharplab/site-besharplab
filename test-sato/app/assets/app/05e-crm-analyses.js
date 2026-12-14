@@ -27,7 +27,7 @@ function crmAnalyseExport(){const e=S.crm.edit;const a=e&&e.analyse;
   "</ul>"+
   (st.siteContreditNaf?("<p><b>⚠ Le site recadre le code NAF</b>"+(st.nafReel?(" : "+esc(st.nafReel)):"")+"</p>"):"")+
   "<h4>Synthèse de l'analyse</h4><div class='syn'>"+crmAnaTxt(a.synthese)+"</div>"+
-  "<footer>Be#reuse — analyse stratégique (méthode d'inférence des métiers : qualifier l'entité, NAF à confirmer par le site, grille effectif INSEE, ratios sectoriels, signaux du site). La validation reste humaine.</footer>"+
+  "<footer>Sato — analyse stratégique (méthode d'inférence des métiers : qualifier l'entité, NAF à confirmer par le site, grille effectif INSEE, ratios sectoriels, signaux du site). La validation reste humaine.</footer>"+
   "</body></html>";
  const w=window.open("","_blank");
  if(!w){alert("Autorisez les fenêtres surgissantes pour imprimer ou exporter l'analyse.");return;}

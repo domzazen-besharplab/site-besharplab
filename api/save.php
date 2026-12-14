@@ -1,6 +1,6 @@
 <?php
 /* ================================================================
-   Miroir réservé Be#reuse — sauvegarde des fiches CRM
+   Miroir réservé Sato — sauvegarde des fiches CRM
    Reproduit le protocole POST /save?app=X&dev=Y du serveur Be#apps :
    corps JSON (objet), stockage dans donnees/X-Y.json, rotation de
    sécurité (10 générations horodatées), plafond 20 Mo, noms filtrés.

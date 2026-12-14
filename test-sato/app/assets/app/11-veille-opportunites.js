@@ -15,7 +15,7 @@ function abosAchatPresets(){const existants=(S.abos||[]).map(function(a){return 
 function veiCharge(silent){return fetch("/api/veille-filtres",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(j){S.veiF={territoire:j.territoire||"",domaine:j.domaine||"",mission:store.get("veiMission","")};if(!silent)render();}}).catch(function(){});}
 function veiSauver(){const t=read("veiTerritoire").trim(),dm=read("veiDomaine").trim(),ms=read("veiMission").trim();
  store.set("veiMission",ms);
- fetch("/api/veille-filtres",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({territoire:t,domaine:dm})}).then(function(){S.veiF={territoire:t,domaine:dm,mission:ms};veiCharge();}).catch(function(){alert("Enregistrement impossible : le serveur Be#reuse répond mal.");});}
+ fetch("/api/veille-filtres",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({territoire:t,domaine:dm})}).then(function(){S.veiF={territoire:t,domaine:dm,mission:ms};veiCharge();}).catch(function(){alert("Enregistrement impossible : le serveur Sato répond mal.");});}
 function hubCrmIndex(){const L=[];
  (S.crm.fiches||[]).forEach(function(f){
   const st=(f.analyse&&f.analyse.struct)||{};const p=[];
@@ -59,7 +59,7 @@ function hubTerritoireIndex(){const L=[];
    L.push("Annonces sur la période de la veille : "+Object.entries(fam).map(function(x){return x[0]+" : "+x[1];}).join(", "));}
  }catch(_){}
  return L.join("\n");}
-function hubTerritoireLocal(question){return "# Portrait du territoire (chiffres locaux, sans IA distante)\n\n"+hubTerritoireIndex()+"\n\n---\nPour une synthèse rédigée par le modèle, renseignez une clé API dans l'Assistant IA (l'appel part du navigateur : un blocage CORS du fournisseur est possible, en production l'appel passe par le backend Be#reuse).";}
+function hubTerritoireLocal(question){return "# Portrait du territoire (chiffres locaux, sans IA distante)\n\n"+hubTerritoireIndex()+"\n\n---\nPour une synthèse rédigée par le modèle, renseignez une clé API dans l'Assistant IA (l'appel part du navigateur : un blocage CORS du fournisseur est possible, en production l'appel passe par le backend Sato).";}
 function hubCrmLocale(question){const idx=hubCrmIndex();
  if(!idx)return "Aucune fiche dans le CRM : créez-en une depuis le Socle SIRENE.";
  const mots=String(question||"").toLowerCase().split(/[^a-zàâçéèêëîïôûùü'-]+/).filter(w=>w.length>3);
@@ -83,7 +83,7 @@ async function hubRun(){const h=S.hub;h.provider=read("hubProv")||h.provider;h.m
   body:JSON.stringify({model:h.model,messages:[{role:"system",content:SYSTEM_PROMPTS[h.mode]},{role:"user",content:(h.mode==="rediger"?"Livrable demandé : "+(h.consigne||"courrier d'approche dirigeant")+"\n\n":"")+(h.mode==="crm"?("Fiches CRM :\n"+hubCrmIndex()+"\n\nQuestion : "+contenu):(h.mode==="territoire"?("Portrait du territoire :\n"+hubTerritoireIndex()+"\n\nQuestion : "+(contenu||"Décris les éléments socio-économiques du territoire et les perspectives d'action économique locale.")):("Contexte / contenu :\n"+contenu)))}],temperature:h.mode==="rediger"?0.5:0.2})})
  .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
  .then(d=>{h.sortie=(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||JSON.stringify(d).slice(0,500);h.loading=false;render();})
- .catch(e=>{h.err="L'appel au modèle a échoué ("+String(e.message).slice(0,100)+"). Causes fréquentes : clé invalide ou blocage CORS depuis le navigateur (en production, faire appel via le backend Be#reuse). Passage en moteur local.";local();h.loading=false;render();});}
+ .catch(e=>{h.err="L'appel au modèle a échoué ("+String(e.message).slice(0,100)+"). Causes fréquentes : clé invalide ou blocage CORS depuis le navigateur (en production, faire appel via le backend Sato). Passage en moteur local.";local();h.loading=false;render();});}
 
 
 function storeTaille(){let t=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(LS)===0)t+=(localStorage.getItem(k)||"").length;}}catch(e){}return t;}
@@ -132,7 +132,7 @@ async function be3Restaurer(){const dev=devSafe();
 function be3Import(input){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=="be3"&&d.app!=="be4")throw new Error("format");be3Apply(d);
   alert("Import réussi : "+(S.march.fiches||[]).length+" mission(s) achat, "+((S.fourn&&S.fourn.fiches)||[]).length+" diagnostic(s) fournisseur, "+S.docs.length+" pièce(s).");render();
- }catch(e){alert("Fichier invalide : un export Be#reuse est attendu.");}};r.readAsText(f);}
+ }catch(e){alert("Fichier invalide : un export Sato est attendu.");}};r.readAsText(f);}
 /* ---------- fusion-core — code commun, testable ---------- */
 function fusionIds(loc, dist, champDate) {
   var m = {}, n = 0;

@@ -1,5 +1,5 @@
-// Be#3 Économie circulaire (BtoB, fonction achat) — Service Worker (cache hors ligne)
-const CACHE = "be3-v295-garde-anti-debordement";
+// Sato — économie circulaire (BtoB, fonction achat) — Service Worker (cache hors ligne)
+const CACHE = "be3-v296-sato";
 const ASSETS = ["./", "./index.html", "./tailwind.css", "./manifest.json", "./icon.svg", "./icon-maskable.svg", "./naf.json", "../assets/vendor/leaflet.js", "../assets/vendor/leaflet.css"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

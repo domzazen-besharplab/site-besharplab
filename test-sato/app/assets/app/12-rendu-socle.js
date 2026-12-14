@@ -39,7 +39,7 @@ function socleFiltres(){
  return s.base.filter(function(r){
   return(!s.sect||r.sect===s.sect)&&(!s.eff||((SOCLE_EFF_FILTRES[s.eff]||{c:[]}).c.indexOf(r.tranche)>=0))&&(!q||(r.blob.indexOf(q)>=0||(qd&&(String(r.siren||"")+" "+String(r.siret||"")).indexOf(qd)>=0)))
   &&(!cibleCom||socleNorm(r.commune)===cibleCom)&&(!epciComs||!epciComs.length||epciComs.indexOf(socleNorm(r.commune))>=0);});}
-/* Espace développement retiré de Be#reuse (demande Dominique, 2026-12-09) :
+/* Espace développement retiré de Sato (demande Dominique, 2026-12-09) :
    les carnets de bord, la mise à jour de l'annuaire et le back-office
    vivent maintenant dans l'Atelier de développement de la suite
    (atelier.html), branché sur les mêmes endpoints serveur. */
@@ -228,16 +228,16 @@ function vSocle(){const s=S.socle;
  </div>`;}
 /* vDev et socleDevToggle retirés : l'espace développement vit dans l'atelier.html de la suite. */
 function render(){
- // Carte Leaflet (accueil Be#reuse) : le conteneur est sorti du DOM AVANT le
+ // Carte Leaflet (accueil Sato) : le conteneur est sorti du DOM AVANT le
  // innerHTML, puis réinséré ensuite. La carte n'est jamais détruite ni
  // recréée : plus d'écouteurs orphelins ni de bug _leaflet_pos au toucher.
  let _carto=null;
  if(S.crm&&S.crm._carto){try{const c=S.crm._carto.getContainer();if(c&&c.parentNode){c.parentNode.removeChild(c);_carto=c;}}catch(e){}}
  const r=S.route;
- const VIEWS={};[["home","vHome"],["tdb","vTdb"],["crm","vCrm"],["hub","vHub"],["four","vFourn"],["socle","vSocle"],["baro","vBarometre"],["journal","vJournal"]].forEach(function(p){const f=window[p[1]];if(typeof f==="function")VIEWS[p[0]]=f;}); /* tolérant : un module absent (chargement interrompu) ne casse plus tout l'app ; module Mission Achat retiré le 12/12/2026 (décision Dominique, plus de vocation dans Be#reuse) ; module 16 : agent + journal (pilote EPCI) */
+ const VIEWS={};[["home","vHome"],["tdb","vTdb"],["crm","vCrm"],["hub","vHub"],["four","vFourn"],["socle","vSocle"],["baro","vBarometre"],["journal","vJournal"]].forEach(function(p){const f=window[p[1]];if(typeof f==="function")VIEWS[p[0]]=f;}); /* tolérant : un module absent (chargement interrompu) ne casse plus tout l'app ; module Mission Achat retiré le 12/12/2026 (décision Dominique, plus de vocation dans Sato) ; module 16 : agent + journal (pilote EPCI) */
  const _vue=(VIEWS[r]||VIEWS.home);document.getElementById("app").innerHTML=(_vue?_vue():"<div class=\"p-6 text-stone-600\">Chargement incomplet de certains modules : rechargez la page (Cmd+R). Si le message persiste, verifiez que le serveur Be-apps est relance.</div>");
  if(_carto){const ph=document.getElementById("crmCartoMap");if(ph&&ph.parentNode){try{ph.parentNode.replaceChild(_carto,ph);}catch(e){}}}
- const items=[["home","Accueil"],["tdb","Tableau de bord"],["crm","CRM"+((S.crm.fiches||[]).length?" ("+S.crm.fiches.length+")":"")],["baro","Baromètre"],["journal","Journal"],["hub","Assistant IA"]]; /* (annuaire SIRENE retiré de la nav : back-office dans atelier.html, vue conservée via #socle ; Mission Achat retirée le 12/12/2026 : plus de vocation dans Be#reuse) */
+ const items=[["home","Accueil"],["tdb","Tableau de bord"],["crm","CRM"+((S.crm.fiches||[]).length?" ("+S.crm.fiches.length+")":"")],["baro","Baromètre"],["journal","Journal"],["hub","Assistant IA"]]; /* (annuaire SIRENE retiré de la nav : back-office dans atelier.html, vue conservée via #socle ; Mission Achat retirée le 12/12/2026 : plus de vocation dans Sato) */
  items.push(); /* (espace développement retiré : carnet et back-office dans atelier.html) */
  document.getElementById("nav").innerHTML=items.map(x=>`<button onclick="go('${x[0]}')" class="rounded-lg px-3 py-1.5 ${r===x[0]?"bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900":"hover:bg-stone-100 dark:hover:bg-stone-700"}">${x[1]}</button>`).join("")+(STOCK_ERR?'<span title="Stockage local plein : le dernier enregistrement (« '+STOCK_ERR+' ») a échoué. Exportez vos données depuis l&#39;Atelier de développement de la suite (atelier.html) puis allégez les fiches ou documents." class="ml-2 inline-block h-3 w-3 rounded-full bg-red-600 align-middle"></span>':"");
  const _cs=document.getElementById("crmSiret");if(_cs){_cs.setAttribute("onkeydown","if(event.key==='Enter'){event.preventDefault();crmRechercher();}");}

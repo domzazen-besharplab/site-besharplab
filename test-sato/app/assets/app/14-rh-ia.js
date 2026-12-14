@@ -1,4 +1,4 @@
-/* ===== P19 (déc. 2026) : indicateur « exposition IA » du diagnostic RH (Be#reuse CRM) =====
+/* ===== P19 (déc. 2026) : indicateur « exposition IA » du diagnostic RH (Sato CRM) =====
    Données : referentiel_exhaustif_rome_110_domaines_ia_france_2026.csv (Dominique) :
    110 domaines ROME, typologie Peu touché / Augmenté / Fragilisé, indice 0-100,
    recommandation. Le score de l'entreprise = moyenne des indices de ses métiers,
