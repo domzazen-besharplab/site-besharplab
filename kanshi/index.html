@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanshi — Voyez les recrutements avant qu'ils ne s'écrivent</title>
+<meta name="description" content="Kanshi : la carte vivante du marché caché. Les affiches « on recrute » capturées par les habitants du territoire, datées et périmées d'office. Testable hors ligne.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d61c20'/%3E%3Ctext x='16' y='22' font-size='17' font-weight='800' font-family='system-ui' fill='white' text-anchor='middle'%3EB%23%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --accent:#d61c20; --ink:#1c1917; --muted:#57534e; --panel:#ffffff; --fond:#f5f5f4; --border:#d6d3d1; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--fond); color:var(--ink); line-height:1.6; }
+  .wrap { max-width:760px; margin:0 auto; padding:24px 20px 60px; }
+  .retour { color:var(--muted); text-decoration:none; font-size:0.9rem; }
+  .logo { display:inline-block; margin-top:14px; font-size:1.9rem; font-weight:800; letter-spacing:-0.03em; text-decoration:none; color:var(--ink); }
+  .logo .rouge { color:var(--accent); font-weight:300; }
+  h1 { font-size:clamp(1.6rem,4.5vw,2.2rem); line-height:1.2; margin-top:20px; letter-spacing:-0.02em; }
+  p { margin-top:12px; }
+  .muted { color:var(--muted); }
+  .carte { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px; margin-top:16px; }
+  .btn { display:inline-block; padding:14px 20px; border:1px solid var(--accent); border-radius:999px; background:var(--accent); color:#fff; font-size:1rem; font-weight:700; text-decoration:none; margin-top:16px; }
+  .btn.ghost { background:var(--panel); color:var(--accent); }
+  footer.bottom { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:0.82rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="retour" href="https://www.besharplab.fr/">← Be#lab</a><br>
+  <a class="logo" href="index.html">Kan<span class="rouge">shi</span></a>
+
+  <h1>Les recrutements existent avant d'être publiés. Kanshi les rend visibles.</h1>
+  <p class="muted">Une affiche dans une vitrine, un camion marqué « on recrute », un panneau de chantier : ces signaux ne passent jamais par les sites d'offres. Les habitants les photographient, la carte du territoire s'illumine.</p>
+
+  <div class="carte">
+    <p>📍 <b>La carte vivante</b> — chaque signal est daté et périmé d'office : la carte ne raconte jamais de vieilles affiches.</p>
+    <p>🚗 <b>Signaler en un geste</b> — en voiture ou à pied, un tap suffit. Le citoyen signale, le référent emploi qualifie : <b>une vraie personne valide avant publication</b>.</p>
+    <p>🤝 <b>Du signal à l'embauche</b> — les candidatures sont préparées, relues et envoyées par le référent emploi, jamais par une machine seule.</p>
+  </div>
+
+  <p class="muted">100 % local : les données restent sur le territoire. Test sur le bassin d'emploi en cours.</p>
+
+  <a class="btn" href="https://demo.besharplab.fr/">Voir la démo</a>
+  <a class="btn ghost" href="mailto:contact@besharplab.fr">Demander une présentation</a>
+
+  <footer class="bottom">
+    Kanshi (ex-Be#flair) · une application <a href="https://www.besharplab.fr/">Be#lab</a> · les signaux sont publics, les candidatures appartiennent à leurs auteurs.
+   · Site hébergé en France (O2switch).</footer>
+</div>
+</body>
+</html>
