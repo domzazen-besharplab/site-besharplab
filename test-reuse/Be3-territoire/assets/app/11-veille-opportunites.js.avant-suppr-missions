@@ -1,0 +1,294 @@
+// ----------------------------------------------------------------------------- VEILLE « OPPORTUNITÉS D'ACHAT » (presets Google News RSS, scannés par le serveur 1x/h)
+const ACHAT_ABOS=[
+ ["AO — appels d'offres & marchés publics (Allier)","\"appel d'offres\" OR \"marché public\" OR \"avis d'appel\" (Allier OR Montluçon OR Moulins OR Vichy)"],
+ ["AO — investissements & extensions (Allier)","(investit OR investissement OR extension OR agrandissement OR \"nouveau site\" OR \"nouvelle usine\") entreprise (Allier OR Montluçon OR Moulins OR Vichy)"],
+ ["AO — équipement & sous-traitance (Allier)","(\"se dote\" OR \"s'équipe\" OR équipement OR \"sous-traitance\" OR \"prestataire\") (Allier OR Montluçon OR Moulins OR Vichy)"],
+ ["AO — achats & fournisseurs (Allier)","(\"service achats\" OR \"directeur des achats\" OR acheteur OR fournisseur OR \"appel à candidatures\") (Allier OR Montluçon OR Moulins OR Vichy)"],
+ ["AO — économie circulaire (Allier)","(réemploi OR recyclage OR valorisation OR \"économie circulaire\" OR relocalisation) (Allier OR Montluçon OR Moulins OR Vichy)"],
+ ["AO — croissance & commandes (Allier)","(commande OR croissance OR \"chiffre d'affaires\" OR \"nouveau marché\") (Allier OR Montluçon OR Moulins OR Vichy)"]];
+function abosAchatPresets(){const existants=(S.abos||[]).map(function(a){return String(a.url||a.q||"");});let n=0;
+ ACHAT_ABOS.forEach(function(p,i){const url="https://news.google.com/rss/search?q="+encodeURIComponent(p[1])+"&hl=fr&gl=FR&ceid=FR:fr";
+  if(existants.indexOf(url)>=0)return;
+  (S.abos=S.abos||[]).push({id:Date.now()+i,type:"rss",nom:p[0],q:"",geo:"",url:url});n++;});
+ if(!n){alert("Les abonnements « opportunités d'achat » existent déjà dans votre veille.");return;}
+ abosSauver();alert(n+" abonnement(s) « opportunités d'achat » ajoutés : le serveur les scanne toutes les heures pour alimenter les alertes de l'accueil.");}
+function veiCharge(silent){return fetch("/api/veille-filtres",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){if(j){S.veiF={territoire:j.territoire||"",domaine:j.domaine||"",mission:store.get("veiMission","")};if(!silent)render();}}).catch(function(){});}
+function veiSauver(){const t=read("veiTerritoire").trim(),dm=read("veiDomaine").trim(),ms=read("veiMission").trim();
+ store.set("veiMission",ms);
+ fetch("/api/veille-filtres",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({territoire:t,domaine:dm})}).then(function(){S.veiF={territoire:t,domaine:dm,mission:ms};veiCharge();}).catch(function(){alert("Enregistrement impossible : le serveur Be#3 répond mal.");});}
+function missBadgeAdq(a){return a>=2?badge("adéquation forte","bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"):a===1?badge("adéquation partielle","bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"):badge("hors catégorie","bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300");}
+function marchCard(m){const cat=MISS_CATS[m.cat]||MISS_CATS.autre;const sc=m.score||{};
+ const list=(m.structures||[]).map(function(s){const adq=s.adq||0;
+  return "<li>"+badge(INCL_NOMS[s.type]||s.type||"","bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-200")+badge((+s.dist||0)+" km","bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200")+missBadgeAdq(adq)+' <span class="font-medium">'+esc(s.nom)+"</span> — "+esc(s.ville||"")+(s.slug?' — <a href="https://lemarche.inclusion.gouv.fr/prestataires/'+esc(s.slug)+'" target="_blank" rel="noopener" class="underline">fiche officielle</a>':"")+"</li>";}).join("");
+ const locpart=(m.locaux||[]).map(function(x){return '<li>'+badge((+x.dist||0)+" km","bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200")+' <span class="font-medium">'+esc(x.nom)+"</span> — "+esc(x.commune||"")+" ("+esc(x.cp||"")+")"+(x.effectif?" — "+esc(x.effectif)+" salariés":"")+(x.siren?' — <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/'+esc(x.siren)+'" target="_blank" rel="noopener" class="underline">fiche annuaire</a>':"")+"</li>";}).join("");
+ const fpart=(m.fiches||[]).map(function(f){const nom=(f.id?'<button onclick="crmFourOuvrir('+f.id+')" class="underline decoration-stone-300 hover:decoration-stone-900 dark:decoration-stone-600 dark:hover:decoration-stone-200">'+esc(f.nom)+"</button>":esc(f.nom));return nom+(f.score&&f.score.capa!=null?" ("+f.score.capa+"/5 — "+f.score.verdict+")":(f.score&&f.score.tot!==undefined?" ("+f.score.tot+"/15 — "+f.score.verdict+")":""));}).join(" — ");
+ const crmF=m.crm?((S.crm.fiches||[]).find(function(x){return x.id===m.crm;})):null;
+ const pct=sc.n?Math.round(100*(sc.local||0)/sc.n):0;
+ return card((m.client||"client sans nom")+" — "+cat.nom+(m.crm?" "+badge("issue du CRM","bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"):""),esc(m.lieu||"lieu non précisé")+(m.siret?" — SIRET "+esc(m.siret):"")+(m.rayon?" — rayon "+m.rayon+" km":"")+(m.echeance?" — échéance "+esc(m.echeance):"")+(m.timestamp?" — "+esc(m.timestamp.slice(0,10)):""),
+  ((m.crm?((crmF)?'<div class="mb-3 text-xs">'+badge("CRM","bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200")+' Mission rattachée à la fiche CRM « '+esc(crmF.nom)+' » — <button onclick="crmOpen('+m.crm+')" class="underline">ouvrir la fiche</button></div>':'<div class="mb-3 text-xs text-stone-500">Mission issue du CRM : fiche CRM supprimée depuis.</div>'):''))
+  +'<div class="grid gap-3 sm:grid-cols-4">'
+  +'<div class="rounded-xl border border-stone-200 p-3 dark:border-stone-700"><div class="text-xs font-semibold uppercase text-stone-500">Structures inclusives</div><div class="mt-1 text-xl font-bold">'+(sc.n||0)+"</div></div>"
+  +'<div class="rounded-xl border border-stone-200 p-3 dark:border-stone-700"><div class="text-xs font-semibold uppercase text-stone-500">Entreprises locales (SIRENE)</div><div class="mt-1 text-xl font-bold">'+(sc.nl||0)+"</div></div>"
+  +'<div class="rounded-xl border border-stone-200 p-3 dark:border-stone-700"><div class="text-xs font-semibold uppercase text-stone-500">Fournisseurs associés</div><div class="mt-1 text-xl font-bold">'+(sc.nf||0)+"</div></div>"
+  +'<div class="rounded-xl border border-stone-200 p-3 dark:border-stone-700"><div class="text-xs font-semibold uppercase text-stone-500">Distance moyenne</div><div class="mt-1 text-xl font-bold">'+(sc.dmoy||0)+' km</div></div>'
+  +'<div class="rounded-xl border border-stone-200 p-3 dark:border-stone-700"><div class="text-xs font-semibold uppercase text-stone-500">Part locale &lt; 50 km</div><div class="mt-1 text-xl font-bold">'+pct+" %</div></div></div>"
+  +((m.structures||[]).length?'<ul class="mt-3 space-y-1 text-xs">'+list+"</ul>":'<p class="mt-3 text-xs text-stone-500">Aucune structure inclusive sélectionnée lors de la mission.</p>')
+  +((m.locaux||[]).length?'<div class="mt-2 text-xs font-semibold">Entreprises locales (répertoire SIRENE)</div><ul class="mt-1 space-y-1 text-xs">'+locpart+"</ul>":"")
+  +(fpart?'<p class="mt-2 text-xs">Fournisseurs diagnostiqués associés : '+fpart+"</p>":"")
+  +(m.besoin?'<p class="mt-2 text-xs">Besoin : '+esc(String(m.besoin).slice(0,200))+((m.besoinIA&&m.besoinIA.resume)?" — résumé IA : "+esc(m.besoinIA.resume):"")+"</p>":"")
+  +(m.notes?'<p class="mt-2 text-xs text-stone-600 dark:text-stone-300">Notes : '+esc(m.notes)+"</p>":"")
+  +(sc.clause?'<div class="mt-3 rounded-xl border border-green-200 bg-green-50 p-3 text-xs dark:border-green-800 dark:bg-green-950"><span class="font-semibold">Valorisation clause sociale :</span> '+esc(sc.clause)+"</div>":"")
+  +(sc.txt?'<div class="mt-2 rounded-xl border border-stone-200 p-3 text-xs leading-relaxed dark:border-stone-700">'+esc(sc.txt)+' <button onclick="marchCopierTxt('+m.id+')" class="underline">copier la synthèse RSE</button></div>':"")
+  +'<div class="mt-3 flex flex-wrap gap-2">'+btn("Décliner en nouvelle mission achat","marchDupliquer("+m.id+")","!bg-transparent !text-stone-700 !border !border-stone-300 dark:!text-stone-200")+btn("Supprimer","marchSup("+m.id+")","!bg-transparent !text-red-600 !border !border-red-300 dark:!text-red-300")+"</div>"+((typeof agecMission==="function")?agecMission(m):""));}
+
+function vsExercice(m){return m.exercise||String(m.timestamp||"").slice(0,4)||"n/a";}
+function vsLignes(){
+ const L=[];(S.march.fiches||[]).forEach(function(m){const an=vsExercice(m);
+  (m.structures||[]).forEach(function(s){L.push({exercise:an,mission_id:m.id,siret_client:m.siret||"",categorie_achat:m.cat||"",siret_fournisseur:s.siret||"",nom_fournisseur:s.nom||"",type_structure:s.type||"",commune:s.ville||"",cp:s.cp||"",distance_km:(s.dist!=null&&s.dist!=="")?+s.dist:"",local_50km:(+s.dist<=50?"oui":"non"),source:"structure inclusive (Marché de l'inclusion)"});});
+  (m.locaux||[]).forEach(function(x){L.push({exercise:an,mission_id:m.id,siret_client:m.siret||"",categorie_achat:m.cat||"",siret_fournisseur:x.siret||"",nom_fournisseur:x.nom||"",type_structure:"entreprise locale",commune:x.commune||"",cp:x.cp||"",distance_km:(x.dist!=null&&x.dist!=="")?+x.dist:"",local_50km:(+x.dist<=50?"oui":"non"),source:"répertoire SIRENE"});});
+  (m.fiches||[]).forEach(function(f){L.push({exercise:an,mission_id:m.id,siret_client:m.siret||"",categorie_achat:m.cat||"",siret_fournisseur:"",nom_fournisseur:f.nom||"",type_structure:"fournisseur diagnostiqué",commune:"",cp:"",distance_km:"",local_50km:"",source:"diagnostic fournisseur"});});});
+ return L;}
+function vsAgregats(){
+ const A={};(S.march.fiches||[]).forEach(function(m){const an=vsExercice(m);A[an]=A[an]||{missions:0,structures:0,locaux:0,fournisseurs:0,local_50:0,dist:[],inc:0};const a=A[an];a.missions++;a.structures+=(m.structures||[]).length;a.locaux+=(m.locaux||[]).length;a.fournisseurs+=(m.fiches||[]).length;a.inc+=(m.structures||[]).length;
+  (m.structures||[]).forEach(function(s){const d=+s.dist;if(d>=0){a.dist.push(d);if(d<=50)a.local_50++;}});});
+ Object.values(A).forEach(function(a){const n=a.structures||0;a.part_locale_50km=n?Math.round(100*a.local_50/n):0;a.distance_moyenne_km=a.dist.length?Math.round(a.dist.reduce(function(x,y){return x+y;},0)/a.dist.length):0;a.part_inclusive=(a.structures+a.locaux+a.fournisseurs)?Math.round(100*a.inc/Math.max(1,a.structures+a.locaux+a.fournisseurs)):0;});
+ return A;}
+function vsAgregatsTxt(){
+ const A=vsAgregats();const ks=Object.keys(A).sort();if(!ks.length)return "";
+ return ks.map(function(an){const a=A[an];return "<b>"+an+"</b> : "+a.missions+" mission(s), "+a.structures+" structure(s) inclusive(s), "+a.locaux+" entreprise(s) locale(s), "+a.fournisseurs+" fournisseur(s) diagnostiqué(s) — part locale &lt; 50 km : "+a.part_locale_50km+" %, distance moyenne : "+a.distance_moyenne_km+" km, part d'achats inclusifs : "+a.part_inclusive+" %.";}).join("<br>");}
+function vsCsvCell(v){const s=String(v==null?"":v);return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function vsExportCSV(){
+ const L=vsLignes();if(!L.length){alert("Aucune mission enregistrée : sauvegardez d'abord une mission Achat avec une sélection.");return;}
+ const cols=["exercise","mission_id","siret_client","categorie_achat","siret_fournisseur","nom_fournisseur","type_structure","commune","cp","distance_km","local_50km","source"];
+ const lignes=[cols.join(",")].concat(L.map(function(l){return cols.map(function(c){return vsCsvCell(l[c]);}).join(",");}));
+ const A=vsAgregats();lignes.push("");lignes.push("# Agregats par exercice (indicateurs VS/CSRD)");
+ Object.keys(A).sort().forEach(function(an){const a=A[an];lignes.push("# "+an+" : part_locale_50km_pourcent="+a.part_locale_50km+",distance_moyenne_km="+a.distance_moyenne_km+",part_achats_inclusifs_pourcent="+a.part_inclusive+",missions="+a.missions+",structures_inclusives="+a.structures+",entreprises_locales="+a.locaux+",fournisseurs_diagnostiques="+a.fournisseurs);});
+ lignes.push("# export be3 export-vs-csrd v1, schema_documente=spec-export-vs-csrd-be3, genere_le="+new Date().toISOString());
+ const blob=new Blob(["\uFEFF"+lignes.join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="be3-export-vs-csrd-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(a.href);}
+function vMarch(){const st=S.march,e=st.edit;
+ if(!e){return '<div class="space-y-6">'
+  +'<div><h1 class="text-2xl font-bold">Mission Achat</h1><p class="mt-2 max-w-3xl text-sm text-stone-600 dark:text-stone-300">Mettre en lien un client et des fournisseurs locaux — entreprises du territoire (répertoire SIRENE), structures de l’achat inclusif (IAE / EA / ESAT) et acteurs de l’économie circulaire — pour répondre à ses besoins d’achat, avec preuve d’achat responsable valorisable en RSE / CSRD. Déroulé : expression libre du besoin (analysée par l’IA), bouton unique « Trouver les fournisseurs locaux » (structures inclusives + entreprises SIRENE autour du lieu de livraison, scorées besoin/résultat sur 100), sélection manuelle, puis tableau d’impact. Les missions ouvertes depuis une fiche CRM (carte « Opportunités de mission ») apparaissent ici, marquées « issue du CRM » avec un retour vers la fiche.</p></div>'
+  +'<div>'+btn("Nouvelle mission achat","marchNouveau()")+' '+btn("Export VS/CSRD (CSV)","vsExportCSV()")+'</div>'
+  +((st.fiches||[]).length?(vsAgregatsTxt()?'<div class="rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300"><span class="font-semibold uppercase tracking-wide">Agrégats VS/CSRD par exercice</span><br>'+vsAgregatsTxt()+'<br><span class="text-stone-500">Ces indicateurs (part locale &lt; 50 km, distance moyenne, part d’achats inclusifs) alimentent la réponse VS (ex-VSME) et le reporting CSRD du donneur d’ordre — spécification « export-vs-csrd ».</span></div>':""):"")
+  +((st.fiches||[]).length?'<div class="space-y-4">'+(st.fiches||[]).map(marchCard).join("")+"</div>":'<p class="text-xs text-stone-500">Aucune mission enregistrée. Une mission part d’un besoin d’achat (client, lieu de livraison, expression libre du besoin) et aboutit à un dossier de mise en relation avec tableau d’impact. Les signaux de la veille presse (Accueil) peuvent aussi déclencher une mission.</p>')
+  +"</div>";}
+ const sc=marchScore(e);const cat=MISS_CATS[e.cat]||MISS_CATS.autre;
+ const slist=(e.res&&e.res.ok)?(e.res.structures||[]):[];
+ const llist=(e.sloc&&e.sloc.res&&e.sloc.res.ok)?(e.sloc.res.entreprises||[]):[];
+ const tpart=Object.entries(sc.types).map(function(x){return esc(INCL_NOMS[x[0]]||x[0])+" x "+x[1];}).join(" — ");
+ const clab=sc.comps.map(function(c){const cc=COMPET.find(function(x){return x[0]===c;});return cc?cc[1]:c;}).join(", ");
+ return '<div class="space-y-6">'
+  +'<div><h1 class="text-2xl font-bold">Nouvelle mission achat</h1><p class="mt-1 max-w-3xl text-sm text-stone-600 dark:text-stone-300">Étape 1 : besoin (expression libre analysée par l’IA). Étape 2 : bouton unique « Trouver les fournisseurs locaux » (structures inclusives + entreprises SIRENE actives employeuses autour du lieu de livraison, scorées /100). Étape 3 : sélection manuelle (les suggestions d’adéquation sont cliquables, jamais automatiques). Étape 4 : tableau d’impact RSE / CSRD.</p></div>'
+  +card("Besoin d’achat",null,'<div class="grid gap-3 sm:grid-cols-2">'
+   +field("marchClient","Entreprise commanditaire (client)",e.client,"Nom du donneur d’ordres")
+   +field("marchSiret","SIRET du commanditaire (facultatif)",e.siret,"14 chiffres, pour rapprocher les sources publiques")
+   +'<label class="block space-y-1"><span class="text-xs font-semibold uppercase tracking-wide text-stone-500">Catégorie de besoin</span>'
+   +'<select onchange="S.march.edit.cat=this.value;render()" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800">'
+   +Object.entries(MISS_CATS).map(function(x){return '<option value="'+x[0]+'" '+(e.cat===x[0]?"selected":"")+">"+x[1].nom+"</option>";}).join("")+"</select></label>"
+   +field("marchLieu","Lieu de livraison",e.lieu,"Adresse ou code postal, ex : 03100 Montluçon")
+   +'<label class="block space-y-1"><span class="text-xs font-semibold uppercase tracking-wide text-stone-500">Rayon de sourcing : '+e.rayon+' km</span>'
+   +'<input type="range" min="10" max="100" step="5" value="'+e.rayon+'" oninput="S.march.edit.rayon=+this.value;render()" class="w-40"></label>'
+   +"</div>"
+   +'<div class="mt-3">'
+   +field("marchBesoin","Expression libre du besoin (analysée par l'IA)",e.besoin,"Décrivez le besoin en vos mots : ce qui est acheté, pourquoi, pour qui, contraintes, rythme attendu…",6)
+   +"</div>"
+   +'<div class="mt-2 flex flex-wrap items-center gap-2">'+btn((e.besoinIA&&e.besoinIA.loading)?"Analyse en cours…":"Analyser le besoin (IA)","marchBesoinIA()","",!!(e.besoinIA&&e.besoinIA.loading))
+   +(e.besoinIA&&!e.besoinIA.loading&&e.besoinIA.resume?'<p class="text-xs text-stone-600 dark:text-stone-300">'+esc(e.besoinIA.resume)+"</p>":"")
+   +(e.besoinIA&&!e.besoinIA.loading&&e.besoinIA.err?'<p class="text-xs text-amber-700">'+esc(e.besoinIA.err)+"</p>":"")
+   +(e.besoinIA&&!e.besoinIA.loading&&(e.besoinIA.mots||[]).length?'<p class="text-xs text-stone-500">Mots-clés du matching : '+esc(e.besoinIA.mots.join(", "))+"</p>":"")
+   +"</div>")
+  +card("Trouver les fournisseurs locaux","Un seul clic lance les deux recherches : structures de l’achat inclusif (Marché de l’inclusion) et entreprises actives employeuses du répertoire SIRENE, à moins de "+e.rayon+" km du lieu de livraison. Méthode de scoring besoin/résultat, sur 100 points : 60 pts d’adéquation entre l’expression du besoin (catégorie + mots-clés extraits par l’IA) et l’activité déclarée ; 40 pts de proximité relative au rayon de sourcing. Les résultats sont triés par score décroissant.",
+   '<div class="flex flex-wrap gap-2">'+btn((e.loading||e.sloc.loading)?"Recherche en cours…":"Trouver les fournisseurs locaux","marchMatching()","",(e.loading||e.sloc.loading))+"</div>"
+   +(e.err?'<p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs dark:border-amber-800 dark:bg-amber-950">'+esc(e.err)+"</p>":"")
+   +(e.res&&e.res.ok?'<p class="mt-3 text-xs font-semibold">'+e.res.total+" structure(s) à moins de "+e.res.rayon+" km de "+esc(e.res.lieu||"votre lieu")+" — "+Object.keys(e.sel).filter(function(k){return e.sel[k];}).length+" sélectionnée(s) pour la mission</p>"
+     +'<ul class="mt-2 space-y-2">'+slist.map(function(s,i2){const adq=s.adq||0;const on=!!e.sel[i2];
+       return '<li class="rounded-xl border border-stone-200 p-3 text-xs dark:border-stone-700'+(on?" bg-green-50 dark:bg-green-950":"")+'"><label class="flex items-start gap-3"><input type="checkbox" '+(on?"checked":"")+' onchange="marchTglSel('+i2+')" class="mt-0.5"><span><span class="font-bold">'+esc(s.nom)+"</span> "
+       +badge(INCL_NOMS[s.type]||s.type||"","bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-200")+badge((+s.dist||0)+" km","bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200")+marchScBadge(s.score)+missBadgeAdq(adq)
+       +(s.actif?"":badge("convention inactive / à vérifier","bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"))
+       +'<br><span class="text-stone-600 dark:text-stone-300">'+esc(s.ville)+" ("+esc(s.cp)+")"+((s.prestations||[]).length?" — Prestations : "+esc(s.prestations.join(", ")):"")+((s.secteurs||[]).length?" — Secteurs : "+esc(s.secteurs.join(", ")):"")+"</span></span></label></li>";}).join("")+"</ul>"
+     :(!e.err?'<p class="mt-3 text-xs text-stone-500 dark:text-stone-400">Le sourcing interroge le catalogue national des SIAE, EA, EATT et ESAT. Nécessite le token du Marché de l’inclusion dans marche-cle.json sur le Mac mini.</p>':""))
+   +(e.sloc.err?'<p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs dark:border-amber-800 dark:bg-amber-950">'+esc(e.sloc.err)+"</p>":"")
+   +(e.sloc.res&&e.sloc.res.ok?'<p class="mt-3 text-xs font-semibold">'+e.sloc.res.total+" entreprise(s) active(s) à moins de "+e.sloc.res.rayon+" km de "+esc(e.sloc.res.lieu||"votre lieu")+" — "+Object.keys(e.lsel).filter(function(k){return e.lsel[k];}).length+" sélectionnée(s) pour la mission</p>"
+     +'<ul class="mt-2 space-y-2">'+llist.map(function(x,i3){const on=!!e.lsel[i3];const siren=x.siren||"";
+       return '<li class="rounded-xl border border-stone-200 p-3 text-xs dark:border-stone-700'+(on?" bg-green-50 dark:bg-green-950":"")+'"><label class="flex items-start gap-3"><input type="checkbox" '+(on?"checked":"")+' onchange="marchTglL('+i3+')" class="mt-0.5"><span><span class="font-bold">'+esc(x.nom)+"</span> "
+       +badge((+x.dist||0)+" km","bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200")+marchScBadge(x.score)+(x.effectif?badge(x.effectif+" salariés","bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"):"")+(x.ape?badge("APE "+esc(x.ape),"border border-stone-300 dark:border-stone-600"):"")+(siren?' <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/'+esc(siren)+'" target="_blank" rel="noopener" class="underline">fiche annuaire</a>':"")
+       +'<br><span class="text-stone-600 dark:text-stone-300">'+esc(x.commune||"")+" ("+esc(x.cp||"")+")"+" — SIRET "+esc(x.siret||"n/d")+"</span></span></label></li>";}).join("")+"</ul>"
+     :(!e.sloc.err?'<p class="mt-3 text-xs text-stone-500 dark:text-stone-400">Le sourcing local interroge le répertoire SIRENE via l’API Recherche d’entreprises : entreprises actives employeuses du secteur, avec filtre distance au lieu de livraison. Aucune clé nécessaire.</p>':"")))
+  +card("Tableau d'impact RSE / CSRD","Preuve d’achat responsable générée en direct à partir de la sélection. À joindre au dossier d’achat du client.",
+   ((e.crm?((crmNom(e.crm))?'<div class="mb-3 text-xs">'+badge("CRM","bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200")+' Mission rattachée à la fiche CRM « '+esc(crmNom(e.crm).nom)+' » — <button onclick="crmOpen('+e.crm+')" class="underline">ouvrir la fiche</button></div>':'<div class="mb-3 text-xs text-stone-500">Mission issue du CRM : fiche CRM supprimée depuis.</div>'):''))
+  +'<div class="grid gap-3 sm:grid-cols-4">'
+   +'<div class="rounded-xl border border-stone-200 p-3 dark:border-stone-700"><div class="text-xs font-semibold uppercase text-stone-500">Structures inclusives</div><div class="mt-1 text-xl font-bold">'+sc.sel.length+"</div></div>"
+   +'<div class="rounded-xl border border-stone-200 p-3 dark:border-stone-700"><div class="text-xs font-semibold uppercase text-stone-500">Entreprises locales (SIRENE)</div><div class="mt-1 text-xl font-bold">'+sc.loc.length+"</div></div>"
+   +'<div class="rounded-xl border border-stone-200 p-3 dark:border-stone-700"><div class="text-xs font-semibold uppercase text-stone-500">Fournisseurs associés</div><div class="mt-1 text-xl font-bold">'+sc.fich.length+"</div></div>"
+   +'<div class="rounded-xl border border-stone-200 p-3 dark:border-stone-700"><div class="text-xs font-semibold uppercase text-stone-500">Distance moyenne</div><div class="mt-1 text-xl font-bold">'+sc.dmoy+' km</div></div>'
+   +'<div class="rounded-xl border border-stone-200 p-3 dark:border-stone-700"><div class="text-xs font-semibold uppercase text-stone-500">Part locale &lt; 50 km</div><div class="mt-1 text-xl font-bold">'+(sc.sel.length?Math.round(100*sc.local/sc.sel.length):0)+" %</div></div>"
+   +'<div class="rounded-xl border border-green-200 bg-green-50 p-3 dark:border-green-800 dark:bg-green-950"><div class="text-xs font-semibold uppercase text-stone-500">Indice d’impact local</div><div class="mt-1 text-xl font-bold">'+(sc.indice!=null?sc.indice:"–")+" /100</div><div class=\"mt-1 text-[11px] text-stone-500\">Méthode : 40 % part locale &lt; 50 km + 30 % proximité + 30 % part inclusive</div></div></div>"
+   +(sc.indice!=null?'<p class="mt-3 text-xs">Valorisation CSRD : l’indice d’impact local agrège la contribution territoriale de la sélection (40 %), la proximité relative au rayon de sourcing (30 %) et la part inclusive de la mise en relation (30 %). À reporter dans la voie de valorisation « contribution territoriale » du dossier d’achat.</p>':"")
+   +(sc.sel.length?'<p class="mt-3 text-xs">Types mobilisés : '+(tpart||"n/d")+"</p>":'<p class="mt-3 text-xs text-stone-500">Le tableau d’impact se calcule dès qu’au moins une structure, une entreprise locale ou un fournisseur est sélectionné.</p>')
+   +(sc.presta.length?'<p class="mt-1 text-xs">Prestations déclarées mobilisables : '+sc.presta.map(esc).join(" — ")+"</p>":"")
+   +(sc.comps.length?'<p class="mt-1 text-xs">Compétences transférables mobilisées : '+clab+"</p>":"")
+   +(sc.clause?'<div class="mt-3 rounded-xl border border-green-200 bg-green-50 p-3 text-xs dark:border-green-800 dark:bg-green-950"><span class="font-semibold">Valorisation clause sociale :</span> '+esc(sc.clause)+"</div>":"")
+   +'<div class="mt-3 rounded-xl border border-stone-200 p-3 text-xs leading-relaxed dark:border-stone-700">'+esc(sc.txt||"La synthèse RSE apparaît dès qu’une structure, une entreprise locale ou un fournisseur est sélectionné.")+"</div>"
+   +'<div class="mt-3 flex flex-wrap gap-2">'+btn("Enregistrer la mission","marchSauver()","",!sc.sel.length&&!sc.fich.length&&!sc.loc.length)+btn("Annuler","marchAnnuler()","!bg-transparent !text-stone-700 !border !border-stone-300 dark:!text-stone-100")+"</div>")
+  +"</div>";}
+function hubCrmIndex(){const L=[];
+ (S.crm.fiches||[]).forEach(function(f){
+  const st=(f.analyse&&f.analyse.struct)||{};const p=[];
+  p.push("- "+(f.nom||"?")+(f.commune?(" ("+f.commune+")"):"")+(f.siret?(" SIRET "+f.siret):""));
+  if(f.ape)p.push("APE "+f.ape+(f.apeLib?(" "+f.apeLib):""));
+  if(f.effectif)p.push("effectif "+f.effectif);
+  if(f.site)p.push("site "+f.site);
+  if((st.metiers||[]).length)p.push("métiers cœur : "+st.metiers.join(", "));
+  if((st.metiersSupport||[]).length)p.push("supports : "+st.metiersSupport.join(", "));
+  if(f.rh&&(f.rh.cibles||[]).length)p.push("métiers RH : "+f.rh.cibles.map(function(c){return c.nom||"";}).filter(Boolean).join(", "));
+  if(st.offreSousTraitance)p.push("offre sous-traitance : "+String(st.offreSousTraitance).slice(0,120));
+  if(st.sousTraitance)p.push("besoin sous-traitance : "+String(st.sousTraitance).slice(0,120));
+  L.push(p.join(" · "));});
+ return L.join("\n");}
+function hubTerritoireIndex(){const L=[];
+ const s=(typeof S!=="undefined"&&S.socle)||{};const base=s.base||null;
+ L.push("## Annuaire SIRENE (socle local)");
+ if(base&&base.length){L.push("Entreprises actives employeuses de l'Allier : "+base.length.toLocaleString("fr-FR")+" (collecte du "+(s.collecte?new Date(s.collecte).toLocaleDateString("fr-FR"):"date inconnue")+")");
+  const sec={};base.forEach(function(r){const k=r.sect||"?";sec[k]=(sec[k]||0)+1;});
+  const topS=Object.entries(sec).sort(function(a,b){return b[1]-a[1];}).slice(0,8);
+  L.push("Sections d'activité dominantes : "+topS.map(function(x){return ((typeof AL_SECTIONS!=="undefined"&&AL_SECTIONS[x[0]])||x[0])+" ("+x[1]+")";}).join(", "));
+  const eff={};base.forEach(function(r){const t=r.tranche||"?";const grp=(["01","02","03"].indexOf(t)>=0)?"1 à 9 salariés":((["11","12"].indexOf(t)>=0)?"10 à 49 salariés":((["21","22","31"].indexOf(t)>=0)?"50 à 249 salariés":((["32","41","42","51","52","53"].indexOf(t)>=0)?"250 salariés et plus":"non renseigné")));eff[grp]=(eff[grp]||0)+1;});
+  L.push("Tailles : "+Object.entries(eff).map(function(x){return x[0]+" : "+x[1];}).join(", "));
+  const com={};base.forEach(function(r){const k=r.commune||"?";com[k]=(com[k]||0)+1;});
+  const topC=Object.entries(com).sort(function(a,b){return b[1]-a[1];}).slice(0,10);
+  L.push("Communes les plus représentées : "+topC.map(function(x){return x[0]+" ("+x[1]+")";}).join(", "));
+ }else L.push("(socle SIRENE non chargé sur cet appareil : ouvrez une fois la page Annuaire des entreprises)");
+ const fiches=(S.crm&&S.crm.fiches)||[];
+ L.push("");L.push("## Suivi de prospection (CRM)");
+ L.push("Fiches suivies : "+fiches.length);
+ if(fiches.length){const st={};fiches.forEach(function(f){const k=f.statut||"a_qualifier";st[k]=(st[k]||0)+1;});
+  L.push("Statuts : "+Object.entries(st).map(function(x){return x[0]+" : "+x[1];}).join(", "));}
+ const rhF=fiches.filter(function(f){return f.rh&&(f.rh.cibles||[]).length;});
+ if(rhF.length){const m={};rhF.forEach(function(f){(f.rh.cibles||[]).forEach(function(c){const k=String(c.nom||"").trim();if(k)m[k]=(m[k]||0)+(Number(c.nb)||0);});});
+  L.push("Gisement RH (diagnostics) : "+Object.entries(m).sort(function(a,b){return b[1]-a[1];}).slice(0,10).map(function(x){return x[0]+" ("+x[1]+" emplois potentiels)";}).join(", "));}
+ const dp=fiches.filter(function(f){return f.dpae&&f.dpae.emb;});
+ if(dp.length)L.push("Embauches documentées : "+dp.length+" (dont "+dp.filter(function(f){return !f.dpae.depot;}).length+" sans DPAE déposée)");
+ try{const b=(typeof veilleBodaccEtat==="function")?veilleBodaccEtat():null;
+  if(b&&b.annonces&&b.annonces.length){const fam={};b.annonces.forEach(function(a){const k=String(a.familleavis_lib||a.typeavis_lib||"Autres");fam[k]=(fam[k]||0)+1;});
+   L.push("");L.push("## Veille BODACC");
+   L.push("Annonces sur la période de la veille : "+Object.entries(fam).map(function(x){return x[0]+" : "+x[1];}).join(", "));}
+ }catch(_){}
+ return L.join("\n");}
+function hubTerritoireLocal(question){return "# Portrait du territoire (chiffres locaux, sans IA distante)\n\n"+hubTerritoireIndex()+"\n\n---\nPour une synthèse rédigée par le modèle, renseignez une clé API dans l'Assistant IA (l'appel part du navigateur : un blocage CORS du fournisseur est possible, en production l'appel passe par le backend Be#3).";}
+function hubCrmLocale(question){const idx=hubCrmIndex();
+ if(!idx)return "Aucune fiche dans le CRM : créez-en une depuis le Socle SIRENE.";
+ const mots=String(question||"").toLowerCase().split(/[^a-zàâçéèêëîïôûùü'-]+/).filter(w=>w.length>3);
+ const lignes=idx.split("\n").map(function(l){let s=0;mots.forEach(function(m){if(l.toLowerCase().indexOf(m)>=0)s++;});return [s,l];})
+  .filter(x=>x[0]>0).sort(function(a,b){return b[0]-a[0];});
+ if(!lignes.length)return "Aucune fiche CRM ne correspond aux mots de votre question (moteur local). Reformulez ou élargissez via le Socle SIRENE.";
+ return "Fiches CRM correspondantes (moteur local, mot-clé) :\n\n"+lignes.slice(0,10).map(x=>x[1]).join("\n");}
+function hubKeySave(v){S.hub.key=String(v||"");store.set("hubKey",S.hub.key);}
+function hubKeyDel(){S.hub.key="";store.set("hubKey","");render();}
+async function hubRun(){const h=S.hub;h.provider=read("hubProv")||h.provider;h.model=read("hubModel")||read("hubModelCustom")||h.model;h.url=read("hubUrl");h.key=read("hubKey")||h.key;h.cleMaison=false;h.input=read("hubInput");h.consigne=read("hubConsigne");
+ h.err="";const contenu=h.input.trim();
+ const local=()=>{h.sortie=h.mode==="analyser"?analyseLocale(h.input):h.mode==="rediger"?redigeLocale(h.consigne||"courrier d'approche dirigeant",h.input):h.mode==="crm"?hubCrmLocale(h.input):(h.mode==="territoire"?hubTerritoireLocal(h.input):coacheLocale(h.consigne+" "+h.input));};
+ if(!contenu&&h.mode!=="territoire"){local();render();return;}
+ if(h.mode==="territoire"&&!h.key){local();render();return;}
+ if(h.mode==="crm"&&!(S.crm.fiches||[]).length){h.sortie="Aucune fiche dans le CRM : créez-en une depuis le Socle SIRENE ou par SIRET, avec l'analyse stratégique (métiers déduits), puis reformulez votre question.";render();return;}
+ if(!h.key){local();render();return;}
+ const prov=PROVIDERS.find(p=>p[0]===h.provider);const endpoint=prov[0]==="custom"?h.url:prov[2];
+ if(!endpoint){h.err="URL de l'API manquante.";local();render();return;}
+ h.loading=true;render();
+ fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+h.key},
+  body:JSON.stringify({model:h.model,messages:[{role:"system",content:SYSTEM_PROMPTS[h.mode]},{role:"user",content:(h.mode==="rediger"?"Livrable demandé : "+(h.consigne||"courrier d'approche dirigeant")+"\n\n":"")+(h.mode==="crm"?("Fiches CRM :\n"+hubCrmIndex()+"\n\nQuestion : "+contenu):(h.mode==="territoire"?("Portrait du territoire :\n"+hubTerritoireIndex()+"\n\nQuestion : "+(contenu||"Décris les éléments socio-économiques du territoire et les perspectives d'action économique locale.")):("Contexte / contenu :\n"+contenu)))}],temperature:h.mode==="rediger"?0.5:0.2})})
+ .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+ .then(d=>{h.sortie=(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||JSON.stringify(d).slice(0,500);h.loading=false;render();})
+ .catch(e=>{h.err="L'appel au modèle a échoué ("+String(e.message).slice(0,100)+"). Causes fréquentes : clé invalide ou blocage CORS depuis le navigateur (en production, faire appel via le backend Be#3). Passage en moteur local.";local();h.loading=false;render();});}
+
+
+function storeTaille(){let t=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(LS)===0)t+=(localStorage.getItem(k)||"").length;}}catch(e){}return t;}
+function storeViderCache(){const k=LS+"alDossiers";const n=(localStorage.getItem(k)||"").length;try{localStorage.removeItem(k);}catch(e){}if(S.alertes)S.alertes.dossiers=null;alert(n?("Cache BODACC vidé ("+(n/1048576).toFixed(1)+" Mo libérés). Il se rechargera depuis la source à la prochaine consultation."):"Aucun cache BODACC présent.");render();}
+function stockEpurer(){
+ try{
+  let ch=false;
+  (S.crm.fiches||[]).forEach(function(f){if(Array.isArray(f.presse)&&f.presse.length>20){f.presse=f.presse.slice(0,20);ch=true;}});
+  if(ch)store.set("crmFiches",S.crm.fiches);
+  const purge=Date.now()-30*864e5;
+  const dd=store.get("alDossiers",[]);
+  if(Array.isArray(dd)&&dd.length){
+   const ok=dd.filter(function(d){const t=Number(d.jts)||0;const pv=String(d.date||"").match(/^(\d{2})\/(\d{2})\/(\d{4})/);const dt=pv?new Date(+pv[3],+pv[2]-1,+pv[1]).getTime():0;return (!t||t>=purge)&&(!dt||dt>=purge);});
+   if(ok.length<dd.length){store.set("alDossiers",ok);if(S.alertes&&S.alertes.dossiers)S.alertes.dossiers=null;console.info("Purge BODACC : "+(dd.length-ok.length)+" dossier(s) de plus de 30 jours retiré(s) du cache local.");}}
+ }catch(_){}}
+function crmPurgeSansLibelle(){
+ try{
+  if(store.get("purgeApeLib",false))return;
+  store.set("purgeApeLib",true);
+  const av=S.crm.fiches||[];const ok=av.filter(function(f){return String((f&&f.apeLib)||"").trim();});
+  if(ok.length<av.length){console.info("Purge fiches CRM sans libellé d'activité : "+(av.length-ok.length)+" fiche(s) supprimée(s).");crmDelMark(av.filter(function(f){return ok.indexOf(f)<0;}).map(function(f){return f.id;}));S.crm.fiches=ok;store.set("crmFiches",ok);if(S.crm.edit&&!S.crm.edit.id)S.crm.edit=null;}
+ }catch(_){}}
+function devSafe(){return (S.devNom||"appareil").trim().replace(/[^A-Za-z0-9_-]/g,"");}
+function fourFiltre(arr){if(!Array.isArray(arr))return arr;const xs=store.get("fournExclus",[])||[];if(!xs.length)return arr;
+ const xset={};xs.forEach(function(s){xset[s]=1;});
+ return arr.filter(function(f){return !xset[String(f.siret||"").replace(/\D/g,"")];});}
+function syncPayload(){return {app:"be4",version:3,date:new Date().toISOString(),theme:S.theme,docs:S.docs,geo:S.geo,march:S.march.fiches,fourn:(S.fourn&&S.fourn.fiches)||[],crm:(S.crm&&S.crm.fiches)||[],del:(S.crm&&S.crm.del)||[]};}
+function be3Export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(syncPayload(),null,2)],{type:"application/json"}));
+ a.download="be4-donnees-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href);}
+function docsDel(id){S.docs=S.docs.filter(x=>x.id!==id);store.set("docs",S.docs);render();}
+function be3Apply(d){if(Array.isArray(d.docs)){S.docs=d.docs;store.set("docs",S.docs);}
+ if(d.geo&&d.geo.nom){S.geo=d.geo;store.set("geo",S.geo);}
+ if(Array.isArray(d.march)){S.march.fiches=d.march;store.set("missionFiches",S.march.fiches);}
+ if(Array.isArray(d.fourn)){S.fourn.fiches=fourFiltre(d.fourn);store.set("fournFiches",S.fourn.fiches);}
+ if(Array.isArray(d.crm)){S.crm.fiches=d.crm;crmDelFiltrer();store.set("crmFiches",S.crm.fiches);}
+ }
+async function be3Pousser(){const dev=devSafe();if(!dev){alert("Donnez un nom d'appareil.");return;}
+ try{const r=await fetch("/save?app=be4&dev="+dev,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(syncPayload())});
+  const d=await r.json();if(!d.ok)throw 0;
+  var st=document.getElementById("syncStat");if(st)st.textContent="Sauvegardé à "+new Date().toLocaleTimeString()+" : donnees/"+d.file;
+ }catch(e){var st=document.getElementById("syncStat");if(st)st.textContent="Échec : le serveur du Mac mini est-il lancé ? (nécessite http://<mac>.local:8080)";}}
+async function be3Restaurer(){const dev=devSafe();
+ try{const r=await fetch("/donnees/be4-"+dev+".json");if(!r.ok)throw 0;const d=await r.json();be3Apply(d);render();
+  var st=document.getElementById("syncStat");if(st)st.textContent="Restauré depuis donnees/be4-"+dev+".json ("+(S.march.fiches||[]).length+" mission(s) achat, "+S.docs.length+" pièce(s)).";
+ }catch(e){var st=document.getElementById("syncStat");if(st)st.textContent="Aucune sauvegarde réseau trouvée pour « "+dev+" ».";}}
+function be3Import(input){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=="be3"&&d.app!=="be4")throw new Error("format");be3Apply(d);
+  alert("Import réussi : "+(S.march.fiches||[]).length+" mission(s) achat, "+((S.fourn&&S.fourn.fiches)||[]).length+" diagnostic(s) fournisseur, "+S.docs.length+" pièce(s).");render();
+ }catch(e){alert("Fichier invalide : un export Be#3 est attendu.");}};r.readAsText(f);}
+/* ---------- fusion-core — code commun, testable ---------- */
+function fusionIds(loc, dist, champDate) {
+  var m = {}, n = 0;
+  (loc || []).forEach(function (x) { if (x && x.id !== undefined && m[x.id] === undefined) m[x.id] = x; });
+  (dist || []).forEach(function (x) {
+    if (!x || x.id === undefined) return;
+    var l = m[x.id];
+    if (l === undefined) { m[x.id] = x; n++; return; }
+    if (champDate) {
+      var dl = l[champDate] || l.timestamp || "", dx = x[champDate] || x.timestamp || "";
+      if (dx && (!dl || String(dx) > String(dl))) { m[x.id] = x; n++; }
+    }
+  });
+  var out = Object.keys(m).map(function (k) { return m[k]; });
+  if (champDate !== null && (loc || []).length && (dist || []).length) {
+    out.sort(function (a, b) { return (Number(a.id) || 0) - (Number(b.id) || 0); });
+  }
+  return { items: out, n: n };
+}
+/* ---------- fin fusion-core ---------- */
+/* ---------- Be3 : fusion intelligente ---------- */
+function be3FusionColl(loc,dist,champ){return fusionIds(loc,dist,champ);}
+function be3FusionAppliquer(d){let n=0;const co=function(loc,dist,champ){const r=fusionIds(loc,dist,champ);n+=r.n;return r.items;};
+ if(Array.isArray(d.docs)){S.docs=co(S.docs,d.docs,null);store.set("docs",S.docs);}
+ if(Array.isArray(d.march)){S.march.fiches=co(S.march.fiches,d.march,"timestamp");store.set("missionFiches",S.march.fiches);}
+ if(Array.isArray(d.fourn)){S.fourn.fiches=fourFiltre(co(S.fourn.fiches,d.fourn,"timestamp"));store.set("fournFiches",S.fourn.fiches);}
+ if(Array.isArray(d.crm)){S.crm.fiches=co(S.crm.fiches,d.crm,"timestamp");if(Array.isArray(d.del))crmDelMark(d.del);crmDelFiltrer();store.set("crmFiches",S.crm.fiches);}
+ if(d.geo&&d.geo.nom&&(!S.geo||!S.geo.nom)){S.geo=d.geo;store.set("geo",S.geo);}
+ return n;}
+async function be3Fusion(silencieux){
+ if(!/^https?:$/.test(location.protocol)){if(!silencieux)alert("La fusion nécessite l'adresse http du Mac mini.");return;}
+ const dev=devSafe();if(!dev){if(!silencieux){alert("Donnez un nom d'appareil (identique sur le Mac mini et l'iPad) puis relancez la fusion.");}return;}
+ try{
+  const r=await fetch("/donnees/be4-"+dev+".json");if(!r.ok)throw 0;
+  const d=await r.json();if(!d||(d.app!=="be3"&&d.app!=="be4"))throw 0;
+  const n=be3FusionAppliquer(d);render();
+  fetch("/save?app=be4&dev="+dev,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(syncPayload())}).catch(function(){});
+  if(!silencieux){const st=document.getElementById("syncStat");if(st)st.textContent="Fusion réussie : "+n+" élément(s) récupéré(s) du Mac mini, rien n'a été écrasé.";}
+ }catch(e){if(!silencieux){const st=document.getElementById("syncStat");if(st)st.textContent="Aucune sauvegarde réseau à fusionner pour « "+dev+" » (faites d'abord une sauvegarde depuis l'autre appareil).";}}}
+/* ---------- fin Be3 ---------- */
+/* Sauvegarde automatique (régulière + à la fermeture) : gérée par le module
+   partagé assets/autosave.js, initialisé dans index.html (app "be4"). */
+

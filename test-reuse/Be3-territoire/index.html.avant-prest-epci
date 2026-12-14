@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../assets/fonts/caveat.css" />
+<title>Be#3 — Économie circulaire : mise en lien clients-fournisseurs BtoB (fonction achat)</title>
+<meta name="description" content="Be#3 : plateforme BtoB d'économie circulaire. Identifier localement des fournisseurs pour les achats des entreprises et valoriser la démarche en RSE / CSRD. Confrontation terrain obligatoire." />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<meta name="theme-color" content="#d61c20" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Be#3" />
+<link rel="stylesheet" href="./tailwind.css" />
+<link rel="stylesheet" href="../assets/vendor/leaflet.css?v=1" />
+<style>
+  @font-face{font-family:"Marianne";font-style:normal;font-weight:400;font-display:swap;src:url(https://unpkg.com/@gouvfr/dsfr/dist/fonts/Marianne-Regular.woff2) format("woff2")}
+  @font-face{font-family:"Marianne";font-style:normal;font-weight:500;font-display:swap;src:url(https://unpkg.com/@gouvfr/dsfr/dist/fonts/Marianne-Medium.woff2) format("woff2")}
+  @font-face{font-family:"Marianne";font-style:normal;font-weight:700;font-display:swap;src:url(https://unpkg.com/@gouvfr/dsfr/dist/fonts/Marianne-Bold.woff2) format("woff2")}
+  *{font-family:Marianne,system-ui,sans-serif}
+  textarea,code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .be3{font-weight:700;letter-spacing:-.02em}
+  .be3 .v{font-weight:400;color:#d61c20}
+  input[type=checkbox]{accent-color:#d61c20}
+  html{scroll-behavior:smooth}
+  /* Garde anti-débordement : aucun élément (carte, tableau, image) ne peut élargir
+     la page et décaler l'application vers la droite. */
+  html,body{max-width:100vw;overflow-x:hidden}
+  /* Bouton retour Be#apps (style Be#7 : rond, bordure couleur) */
+  .btn-home{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:12px;padding:0;border:2px solid #d61c20;border-radius:999px;background:#ffffff;color:#d61c20;font-weight:800;font-size:1.3rem;text-decoration:none;line-height:1;flex:none;transition:background .15s ease,color .15s ease}
+  .btn-home:hover{background:#d61c20;color:#ffffff}
+  html.dark .btn-home{background:#1c1917}
+</style>
+<script>
+/* Filet de sécurité : si l'app plante au démarrage (données locales corrompues
+   ou héritées d'une ancienne version), un bandeau rouge affiche l'erreur
+   et permet de réinitialiser uniquement les données locales de Be#3. */
+window.addEventListener("error", function (e) {
+  var d = document.getElementById("be3Err") || document.createElement("div");
+  d.id = "be3Err";
+  d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9999;background:#dc2626;color:#fff;padding:12px 14px;font:13px sans-serif;cursor:pointer";
+  d.textContent = "Erreur Be#3 : " + (e.message || "?") + (e.filename ? " [fichier : " + e.filename + " ligne " + (e.lineno || "?") + "]" : " [fichier : " + ((e.target && e.target.src) || "inconnu") + "]") + " — touchez ici pour récupérer vos données depuis la sauvegarde du Mac mini (effacement local possible en dernier recours).";
+  d.onclick = function () {
+    /* 2026-12-09 (vague 1 / C1) : la reinitialisation locale ne se declenche plus
+       sur un simple clic. On tente d'abord la restauration reseau ; l'effacement
+       local exige une confirmation ecrite explicite. */
+    if (confirm("Vos données locales semblent perdues. Voulez-vous tenter de les récupérer depuis la sauvegarde du Mac mini ? (OK = récupérer, Annuler = continuer vers l'effacement)")) {
+      fetch("/donnees/be4-" + ((localStorage.getItem("devNom") || "").trim().replace(/[^A-Za-z0-9_-]/g, "") || "appareil") + ".json").then(function (r) {
+        if (!r.ok) throw 0;
+        return r.json();
+      }).then(function (d) {
+        var n = 0;
+        if (Array.isArray(d.crm)) n = d.crm.length;
+        if (n > 0) {
+          localStorage.setItem("be3-crmFiches", JSON.stringify(d.crm));
+          if (Array.isArray(d.docs)) localStorage.setItem("be3-docs", JSON.stringify(d.docs));
+          if (Array.isArray(d.march)) localStorage.setItem("be3-missionFiches", JSON.stringify(d.march));
+          if (d.geo && d.geo.nom) localStorage.setItem("be3-geo", JSON.stringify(d.geo));
+          alert(n + " fiche(s) récupérée(s) depuis la sauvegarde du Mac mini. Rechargement…");
+          location.replace("/Be3-territoire/");
+          return;
+        }
+        alert("La sauvegarde réseau est vide : il n'y a rien à récupérer. Vos données locales n'ont pas été modifiées.");
+      }).catch(function () {
+        alert("Sauvegarde réseau injoignable ou illisible.");
+      });
+      return;
+    }
+    if (!confirm("Confirmer l'effacement définitif des données locales de Be#3 sur cet appareil ? Cette action ne peut pas être annulée.")) return;
+    Object.keys(localStorage).filter(function (k) { return k.indexOf("be3-") === 0; }).forEach(function (k) { localStorage.removeItem(k); });
+    location.replace("/Be3-territoire/?nettoyage=1");
+  };
+  (document.body || document.documentElement).appendChild(d);
+  try {
+    navigator.sendBeacon("/save?app=be3diag&dev=ipad", new Blob([JSON.stringify({
+      date: new Date().toISOString(), message: e.message || "?",
+      filename: e.filename || (e.target && e.target.src) || "", lineno: e.lineno || 0, colno: e.colno || 0,
+      agent: navigator.userAgent
+    })], { type: "application/json" }));
+  } catch (_) {}
+});
+</script>
+</head>
+<body class="bg-stone-200 text-stone-900 min-h-screen">
+<header class="sticky top-0 z-20 border-b border-stone-200 bg-white/90 dark:border-stone-700 dark:bg-stone-800/90 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
+    <a href="../#b2b" class="btn-home" title="Retour à l'espace Be B2B" aria-label="Retour à Be B2B">⌂</a><a href="#home" class="be3 text-xl leading-none select-none">Be<span class="v text-lg">#3</span>
+      <div class="text-[10px] uppercase tracking-widest font-normal text-stone-500">Économie circulaire · BtoB</div>
+    </a><a href="guide.html" class="text-sm font-bold text-red-700 underline dark:text-red-400" title="Guide d'utilisation (langage simple)">Guide</a>
+    <nav id="nav" class="ml-auto flex flex-wrap items-center gap-1 text-sm"></nav>
+  </div>
+</header>
+<main id="app" class="mx-auto max-w-6xl px-4 py-8"></main>
+<footer class="mt-10 border-t border-stone-200 bg-stone-50 dark:border-stone-700 dark:bg-stone-800">
+  <div class="mx-auto max-w-6xl px-4 py-5 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+    <p><strong class="text-stone-700 dark:text-stone-200">Conformité.</strong> Outil de travail au niveau des organisations : aucune donnée nominative de salarié n'est collectée. Toute mise en relation entre un client et un fournisseur est validée par un humain, à visage découvert et avec l'accord des deux parties. Les livrables de synthèse sont des hypothèses instruites : confrontation terrain avant toute décision d'achat.</p>
+    <p class="mt-2">Be#3 · webapp autonome · données des fiches conservées uniquement dans ce navigateur (localStorage), aucun envoi externe sauf appel explicite du Assistant IA. <strong>Version be3-v296</strong> — si cette ligne affiche une autre version, rechargez la page.</p>
+  </div>
+</footer>
+<script src="../assets/vendor/leaflet.js?v=1"></script>
+<script src="../socle-esc.js"></script>
+<script src="../socle-pictos.js?v=4"></script>
+<script src="assets/app/01-donnees.js"></script>
+<script src="assets/app/02-etat.js"></script>
+<script src="assets/app/03-vues.js?v=20261226"></script>
+<script src="assets/app/04-moteurs.js"></script>
+<script src="assets/app/05a-crm-coeur.js?v=20261226"></script>
+<script src="assets/app/05b-crm-fiche.js?v=20261226"></script>
+<script src="assets/app/05c-crm-analyse-rh.js?v=20261210"></script>
+<script src="assets/app/05d-crm-fournisseur.js?v=20261210"></script>
+<script src="assets/app/05e-crm-analyses.js?v=20261226"></script>
+<script src="assets/app/05f-crm-vues.js?v=20261226"></script>
+<script src="assets/app/05g-crm-sources.js?v=20261210"></script>
+<script src="assets/app/06-achats-inclusifs.js"></script>
+<script src="assets/app/08-alertes.js"></script>
+<script src="assets/app/10-nouveaux-besoins.js?v=20261226"></script>
+<script src="assets/app/11-veille-opportunites.js?v=20261226"></script>
+<script src="assets/app/12-rendu-socle.js?v=20261226"></script>
+<script src="assets/app/13-agec.js?v=20261214"></script>
+<script src="assets/app/14-rh-ia.js?v=20261212"></script>
+<script src="assets/app/15-barometre.js?v=20261210"></script>
+<script src="../assets/autosave.js"></script>
+<script>/* Sauvegarde automatique Be#3 : toutes les 5 minutes et à la fermeture, fichier donnees/be4-<appareil>.json */
+AUTOSAVE.init({ app: "be4", minutes: 5, payload: function () { return syncPayload(); } });
+/* Filet de sécurité (vague 1 / C1) : si les données locales de l'appareil sont
+   absentes (jamais créées, ou perdues comme le 9 déc. 2026) et que la sauvegarde
+   réseau contient des fiches, on les récupère automatiquement au démarrage.
+   Un stockage volontairement vidé par l'utilisateur ("[]" enregistré) n'est
+   pas récupéré : on restaure seulement quand la clé locale n'existe plus. */
+(function () {
+  try {
+    if (!/^https?:$/.test(location.protocol) || typeof fetch !== "function") return;
+    if ((S.crm.fiches || []).length || localStorage.getItem("be3-crmFiches") !== null) return;
+    var dev = (localStorage.getItem("devNom") || "").trim().replace(/[^A-Za-z0-9_-]/g, "") || "appareil";
+    fetch("/donnees/be4-" + encodeURIComponent(dev) + ".json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw 0;
+      return r.json();
+    }).then(function (d) {
+      if (!d || !Array.isArray(d.crm) || !d.crm.length) return;
+      be3Apply(d);
+      render();
+      console.info("Be#3 : " + d.crm.length + " fiche(s) récupérée(s) automatiquement depuis la sauvegarde du Mac mini.");
+    }).catch(function () {});
+  } catch (e) {}
+})();</script>
+</body>
+</html>
