@@ -21,6 +21,9 @@
   .btn { display:inline-block; padding:14px 20px; border:1px solid var(--accent); border-radius:999px; background:var(--accent); color:#fff; font-size:1rem; font-weight:700; text-decoration:none; margin-top:16px; }
   .btn.ghost { background:var(--panel); color:var(--accent); }
   footer.bottom { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:0.82rem; }
+  .feature { display:flex; gap:14px; align-items:flex-start; }
+  .feature + .feature { margin-top:14px; }
+  .feature svg { flex:none; width:22px; height:22px; margin-top:3px; stroke:var(--accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none; }
 </style>
 </head>
 <body>
@@ -32,9 +35,9 @@
   <p class="muted">Une affiche dans une vitrine, un camion marqué « on recrute », un panneau de chantier : ces signaux ne passent jamais par les sites d'offres. Les habitants les photographient, la carte du territoire s'illumine.</p>
 
   <div class="carte">
-    <p>📍 <b>La carte vivante</b> — chaque signal est daté et périmé d'office : la carte ne raconte jamais de vieilles affiches.</p>
-    <p>🚗 <b>Signaler en un geste</b> — en voiture ou à pied, un tap suffit. Le citoyen signale, le référent emploi qualifie : <b>une vraie personne valide avant publication</b>.</p>
-    <p>🤝 <b>Du signal à l'embauche</b> — les candidatures sont préparées, relues et envoyées par le référent emploi, jamais par une machine seule.</p>
+    <div class="feature"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.1-7-11a7 7 0 0 1 14 0c0 5.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><p><b>La carte vivante</b> — chaque signal est daté et périmé d'office : la carte ne raconte jamais de vieilles affiches.</p></div>
+    <div class="feature"><svg viewBox="0 0 24 24"><path d="M5 17h14M4 17l1.5-5h9L16.5 6H19"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M4 6h8"/></svg><p><b>Signaler en un geste</b> — en voiture ou à pied, un tap suffit. Le citoyen signale, le référent emploi qualifie : <b>une vraie personne valide avant publication</b>.</p></div>
+    <div class="feature"><svg viewBox="0 0 24 24"><path d="M12 12l-3 6M12 12l3-6M6 9l3 3M18 15l-3-3"/><circle cx="5" cy="7" r="2.2"/><circle cx="19" cy="17" r="2.2"/></svg><p><b>Du signal à l'embauche</b> — les candidatures sont préparées, relues et envoyées par le référent emploi, jamais par une machine seule.</p></div>
   </div>
 
   <p class="muted">100 % local : les données restent sur le territoire. Test sur le bassin d'emploi en cours.</p>
@@ -43,8 +46,9 @@
   <a class="btn ghost" href="mailto:contact@besharplab.fr">Demander une présentation</a>
 
   <footer class="bottom">
-    Kanshi (ex-Be#flair) · une application <a href="https://www.besharplab.fr/">Be#lab</a> · les signaux sont publics, les candidatures appartiennent à leurs auteurs.
-   · Site hébergé en France (O2switch).</footer>
+    Kanshi · une application <a href="https://www.besharplab.fr/">Be#lab</a> · les signaux sont publics, les candidatures appartiennent à leurs auteurs.<br>
+    Site hébergé en France (O2switch).
+  </footer>
 </div>
 </body>
 </html>

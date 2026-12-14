@@ -21,6 +21,9 @@
   .carte { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px; margin-top:14px; }
   .btn { display:inline-block; padding:14px 20px; border:1px solid var(--accent); border-radius:999px; background:var(--accent); color:#fff; font-size:1rem; font-weight:700; text-decoration:none; margin-top:16px; }
   footer.bottom { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:0.82rem; }
+  .feature { display:flex; gap:14px; align-items:flex-start; }
+  .feature + .feature { margin-top:14px; }
+  .feature svg { flex:none; width:22px; height:22px; margin-top:3px; stroke:var(--accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none; }
 </style>
 </head>
 <body>
@@ -33,10 +36,10 @@
 
   <h2>Nos prestations</h2>
   <div class="carte">
-    <p>🧭 <b>Audit d'usage</b> — avant d'installer : quels blocages réels de vos équipes, quel parcours, quelles habitudes. L'outil s'adapte à vous, pas l'inverse.</p>
-    <p>🚀 <b>Animation de pilote</b> — mise en place avec vos équipes, journal d'usage, corrections rapides, restitution présentable en fin de période. Toujours.</p>
-    <p>🎓 <b>Formation</b> — prise en main des outils, ateliers inclusion langagière (méthode FALC), formation des référents et tuteurs.</p>
-    <p>📄 <b>Restitution</b> — un rapport d'usage d'une page par structure : ce qui a été utilisé, ce qui a bloqué, ce que ça a produit. Même sans suite commerciale.</p>
+    <div class="feature"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><p><b>Audit d'usage</b> — avant d'installer : quels blocages réels de vos équipes, quel parcours, quelles habitudes. L'outil s'adapte à vous, pas l'inverse.</p></div>
+    <div class="feature"><svg viewBox="0 0 24 24"><path d="M12 15c-2.5 0-4.5-2-4.5-4.5V6l4.5-2.5L16.5 6v4.5C16.5 13 14.5 15 12 15z"/><path d="M12 15v6M9 18l3 3 3-3"/></svg><p><b>Animation de pilote</b> — mise en place avec vos équipes, journal d'usage, corrections rapides, restitution présentable en fin de période. Toujours.</p></div>
+    <div class="feature"><svg viewBox="0 0 24 24"><path d="M2.5 9.5L12 4.5l9.5 5L12 14.5z"/><path d="M6.5 11.5V16c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.5"/><path d="M21.5 9.5V15"/></svg><p><b>Formation</b> — prise en main des outils, ateliers inclusion langagière (méthode FALC), formation des référents et tuteurs.</p></div>
+    <div class="feature"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 11h7M9 14.5h7M9 18h4"/></svg><p><b>Restitution</b> — un rapport d'usage d'une page par structure : ce qui a été utilisé, ce qui a bloqué, ce que ça a produit. Même sans suite commerciale.</p></div>
   </div>
 
   <h2>Notre engagement</h2>

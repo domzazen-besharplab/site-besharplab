@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Be#lab — des logiciels utiles, 100 % locaux, pour l'emploi et l'inclusion</title>
-<meta name="description" content="Le talent est local, la solution aussi ! Be#lab conçoit des applications qui redonnent du pouvoir d'agir : voir les recrutements avant qu'ils ne s'écrivent, former aux mots du métier, sourcer des fournisseurs responsables. Données 100 % locales, testables hors ligne.">
+<meta name="description" content="Le talent est local, la solution aussi ! Be#lab : Be#apps, la suite d'applications 100 % locales (Kanshi, Kotoba, Sato), et Be#conseil, l'accompagnement des territoires. Données 100 % locales, testables hors ligne.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d61c20'/%3E%3Ctext x='16' y='22' font-size='17' font-weight='800' font-family='system-ui' fill='white' text-anchor='middle'%3EB%23%3C/text%3E%3C/svg%3E">
 <style>
   :root { --accent:#d61c20; --ink:#1c1917; --muted:#57534e; --panel:#ffffff; --fond:#f5f5f4; --border:#d6d3d1; }
@@ -22,11 +22,16 @@
   .carte { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px; margin-top:14px; }
   .grille { display:grid; gap:14px; }
   @media (min-width:640px) { .grille { grid-template-columns:1fr 1fr; } }
-  .num { font-size:1.5rem; font-weight:800; letter-spacing:-0.03em; }
+  .num { font-size:1.6rem; font-weight:800; letter-spacing:-0.03em; }
   .num .rouge { color:var(--accent); font-weight:300; }
+  .applis { margin-top:12px; color:var(--muted); font-size:0.95rem; }
+  .applis b { color:var(--ink); }
   .btn { display:inline-block; padding:14px 20px; border:1px solid var(--accent); border-radius:999px; background:var(--accent); color:#fff; font-size:1rem; font-weight:700; text-decoration:none; margin-top:12px; }
   .btn.ghost { background:var(--panel); color:var(--accent); }
   footer.bottom { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:0.82rem; }
+  .feature { display:flex; gap:14px; align-items:flex-start; }
+  .feature + .feature { margin-top:14px; }
+  .feature svg { flex:none; width:22px; height:22px; margin-top:3px; stroke:var(--accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none; }
 </style>
 </head>
 <body>
@@ -37,37 +42,28 @@
   </header>
 
   <h1>Nos applications redonnent du pouvoir d'agir aux personnes et aux territoires.</h1>
-  <p class="muted">Be#lab conçoit des applications simples, éprouvées sur le terrain, qui marchent là où les autres s'arrêtent : hors ligne, sur tablette, sans cloud. Vos données ne quittent jamais vos locaux.</p>
+  <p class="muted">Be#lab conçoit des outils simples, éprouvés sur le terrain, qui marchent là où les autres s'arrêtent : hors ligne, sur tablette, sans cloud. Vos données ne quittent jamais vos locaux.</p>
 
   <div class="grille">
-    <a class="carte" href="https://kanshi.besharplab.fr/" style="text-decoration:none;color:inherit">
-      <div class="num">Kan<span class="rouge">shi</span></div>
-      <p><b>Voyez les recrutements avant qu'ils ne s'écrivent.</b></p>
-      <p class="muted" style="font-size:0.92rem">La carte vivante du marché caché : les affiches « on recrute » capturées par les habitants, datées, périmées d'office.</p>
-    </a>
-    <a class="carte" href="https://kotoba.besharplab.fr/" style="text-decoration:none;color:inherit">
-      <div class="num">Koto<span class="rouge">ba</span></div>
-      <p><b>Chaque salarié peut apprendre les mots de son métier.</b></p>
-      <p class="muted" style="font-size:0.92rem">13 fiches métiers en FALC, illustrées, avec audio. Pour les publics en insécurité langagière.</p>
-    </a>
-    <a class="carte" href="https://sato.besharplab.fr/" style="text-decoration:none;color:inherit">
-      <div class="num">Sa<span class="rouge">to</span></div>
-      <p><b>Identifier les fournisseurs responsables du territoire.</b></p>
-      <p class="muted" style="font-size:0.92rem">Veille, fiches entreprises, diagnostics fournisseurs — valorisables en RSE et CSRD.</p>
+    <a class="carte" href="apps/" style="text-decoration:none;color:inherit">
+      <div class="num">Be<span class="rouge">#apps</span></div>
+      <p><b>La suite d'applications qui marche là où les autres s'arrêtent.</b></p>
+      <p class="muted" style="font-size:0.92rem">Hors ligne, sur tablette, sans cloud. Trois applications éprouvées terrain, une même exigence : utile au premier rendez-vous.</p>
+      <p class="applis"><b>Kanshi</b> — le marché caché · <b>Kotoba</b> — l'inclusion langagière · <b>Sato</b> — l'économie circulaire</p>
     </a>
     <a class="carte" href="https://conseil.besharplab.fr/" style="text-decoration:none;color:inherit">
       <div class="num">Be<span class="rouge">#conseil</span></div>
       <p><b>Vous accompagner, pas vous vendre un logiciel.</b></p>
-      <p class="muted" style="font-size:0.92rem">Audit d'usage, animation de pilotes, formation : nous restons à vos côtés.</p>
+      <p class="muted" style="font-size:0.92rem">Audit d'usage, animation de pilotes, formation : nous restons à vos côtés, de la première prise en main aux résultats présentables.</p>
     </a>
   </div>
 
   <h2>Pourquoi c'est différent</h2>
   <div class="carte">
-    <p>✔ <b>100 % local</b> : les données restent sur votre appareil ou votre serveur. Aucun cloud, aucune donnée nominative qui circule.</p>
-    <p>✔ <b>Ça marche hors ligne</b> : démontrable en salle, sans réseau, dès le premier rendez-vous.</p>
-    <p>✔ <b>Une vraie personne derrière</b> : chaque résultat produit par l'IA est relu et validé par un humain avant tout effet.</p>
-    <p>✔ <b>Éprouvé terrain</b> : tablette en écoute vocale, publics en insécurité langagière, agents de terrain.</p>
+    <div class="feature"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/></svg><p><b>100 % local</b> : les données restent sur votre appareil ou votre serveur. Aucun cloud, aucune donnée nominative qui circule.</p></div>
+    <div class="feature"><svg viewBox="0 0 24 24"><path d="M2.5 12.5l4.5-4.5H21.5l-4.5 4.5z"/><path d="M7 8.5l4.5 4.5-4.5 4.5H2.5l4.5-4.5z"/><circle cx="18" cy="6" r="1.6"/><path d="M18 4.5V2.5"/><path d="M2.5 12.5h19"/></svg><p><b>Ça marche hors ligne</b> : démontrable en salle, sans réseau, dès le premier rendez-vous.</p></div>
+    <div class="feature"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c1.2-3.5 4-5 7.5-5s6.3 1.5 7.5 5"/><path d="M8 13l-1.5 3M16 13l1.5 3"/></svg><p><b>Une vraie personne derrière</b> : chaque résultat produit par l'IA est relu et validé par un humain avant tout effet.</p></div>
+    <div class="feature"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5h3M12 18.5h.01"/></svg><p><b>Éprouvé terrain</b> : tablette en écoute vocale, publics en insécurité langagière, agents de terrain.</p></div>
   </div>
 
   <a class="btn" href="mailto:contact@besharplab.fr">Demander une démo — ça marche même hors ligne</a>

@@ -1,12 +1,24 @@
 # Déploiement cPanel O2switch — site Be#lab (besharplab.fr)
 # Fichier à la racine du dépôt (exigence cPanel Git Version Control).
-# Vitrine -> public_html ; chaque application garde son dossier (racine de son sous-domaine).
+# La vitrine va à la racine public_html ; chaque application garde son dossier
+# (racine de son sous-domaine). Les anciens dossiers des noms abandonnés
+# (flair, read, reuse, test-flair, test-reuse) sont retirés du public_html.
 deployment:
   tasks:
     - export DEPLOYPATH=$HOME/public_html/
     - /bin/cp -f index.html $DEPLOYPATH
+    - /bin/cp -f .htaccess $DEPLOYPATH
     - /bin/cp -Rf kanshi $DEPLOYPATH
     - /bin/cp -Rf kotoba $DEPLOYPATH
     - /bin/cp -Rf sato $DEPLOYPATH
     - /bin/cp -Rf conseil $DEPLOYPATH
     - /bin/cp -Rf demo $DEPLOYPATH
+    - /bin/cp -Rf api $DEPLOYPATH
+    - /bin/cp -Rf apps $DEPLOYPATH
+    - /bin/cp -Rf test-kanshi $DEPLOYPATH
+    - /bin/cp -Rf test-sato $DEPLOYPATH
+    - /bin/rm -rf $DEPLOYPATH/flair
+    - /bin/rm -rf $DEPLOYPATH/read
+    - /bin/rm -rf $DEPLOYPATH/reuse
+    - /bin/rm -rf $DEPLOYPATH/test-flair
+    - /bin/rm -rf $DEPLOYPATH/test-reuse
