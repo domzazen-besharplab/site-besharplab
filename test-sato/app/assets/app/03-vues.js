@@ -336,7 +336,7 @@ function vHome(){return `
   <div>
     ${badge("Économie circulaire · Sourcing fournisseurs local","border border-stone-300 dark:border-stone-600")}
     <h1 class="mt-3 text-3xl font-bold leading-tight">Mettre en lien les clients et les fournisseurs du territoire sur la fonction achat, au service de l'économie circulaire et de la RSE.</h1>
-    <p class="mt-3 text-justify text-sm leading-relaxed text-stone-600 dark:text-stone-300">Sato surveille les annonces publiques du territoire (BODACC : créations, modifications, procédures collectives, passations de marchés publics) et toute la presse parue sur les entreprises suivies, pour faire remonter chaque signal dès qu'il émerge.
+    <p class="mt-3 text-justify text-sm leading-relaxed text-stone-600 dark:text-stone-300">Sato surveille les annonces légales du territoire (BODACC : créations, modifications, procédures collectives) et toute la presse parue sur les entreprises suivies, pour faire remonter chaque signal dès qu'il émerge.
     Chaque alerte peut devenir en un geste une fiche d'entreprise : la fiche CRM consolide les sources publiques, l'analyse stratégique et le diagnostic fournisseur (sincérité et engagement responsable), que l'acheteur (EPCI ou privé) instruit pour identifier son fournisseur responsable.
     Un diagnostic fournisseur et un assistant IA pour analyser, rédiger et se faire coacher complètent la chaîne, de la veille à la mise en relation.</p>
   </div>
